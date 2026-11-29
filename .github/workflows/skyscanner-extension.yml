@@ -104,7 +104,7 @@ jobs:
           const tlds = ["com", "net", "de", "fr", "es", "co.uk", "it", "nl", "at", "ch"];
           const matches = tlds.map((t) => `https://www.skyscanner.${t}/transport/*`);
 
-          fs.writeFileSync("dist/manifest.json", JSON.stringify({
+          const manifest = {
             manifest_version: 3,
             // Texts live in skyscanner-extension/_locales/<lang>/messages.json
             default_locale: "en",
@@ -119,12 +119,32 @@ jobs:
               world: "MAIN", // the page's fetch/XHR have to be patched (the isolated world doesn't see them)
               all_frames: true, // the script scrapes via iframe
             }],
+          };
+          fs.writeFileSync("dist/manifest.json", JSON.stringify(manifest, null, 2));
+
+          // Firefox variant (same content script): needs an add-on id, host permissions up front
+          // and the data collection declaration. MAIN-world content scripts need Firefox 128+.
+          fs.mkdirSync("dist-firefox", { recursive: true });
+          fs.copyFileSync("dist/content.js", "dist-firefox/content.js");
+          fs.writeFileSync("dist-firefox/manifest.json", JSON.stringify({
+            ...manifest,
+            host_permissions: matches,
+            browser_specific_settings: {
+              gecko: {
+                id: "flexible-date-round-trips@mykarean.github.io",
+                strict_min_version: "128.0",
+                data_collection_permissions: { required: ["none"] },
+              },
+              gecko_android: { strict_min_version: "128.0" },
+            },
           }, null, 2));
 
       - name: Copy icons and translations
         run: |
-          cp -r skyscanner-extension/icons dist/icons
-          cp -r skyscanner-extension/_locales dist/_locales
+          for dir in dist dist-firefox; do
+            cp -r skyscanner-extension/icons "$dir/icons"
+            cp -r skyscanner-extension/_locales "$dir/_locales"
+          done
 
       # Upload the folder directly: GitHub zips it itself, and unpacked manifest.json sits in the
       # root -> "Load unpacked" in Chrome works right away.
@@ -132,6 +152,13 @@ jobs:
         with:
           name: skyscanner-extension
           path: dist/
+
+      # Firefox build for testing: unpack it, then about:debugging -> This Firefox -> "Load
+      # Temporary Add-on..." and pick manifest.json (no store upload for Firefox yet).
+      - uses: actions/upload-artifact@v4
+        with:
+          name: skyscanner-extension-firefox
+          path: dist-firefox/
 
       # --- Chrome Web Store: upload only on a new version and if the secrets exist ---
       # The store rejects equal/lower versions; the cws-v<version> tag serves as the marker.
