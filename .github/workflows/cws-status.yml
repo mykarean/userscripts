@@ -36,10 +36,29 @@ jobs:
           echo "::add-mask::$token"
           curl -sS --fail-with-body -H "Authorization: Bearer $token" \
             "https://chromewebstore.googleapis.com/v2/publishers/$CWS_PUBLISHER_ID/items/$CWS_EXTENSION_ID:fetchStatus" \
-            | jq . | tee status.json
+            | jq 'del(.publicKey)' | tee status.json
           {
             echo '### Chrome Web Store status'
+            echo
+            echo '| | |'
+            echo '|---|---|'
+            jq -r '
+              def rev(r):
+                if r == null then "–"
+                else "\(r.state): \([r.distributionChannels[]? | "\(.crxVersion) (\(.deployPercentage)%)"] | join(", "))"
+                end;
+              "| Published | \(rev(.publishedItemRevisionStatus)) |",
+              "| Submitted for review | \(rev(.submittedItemRevisionStatus)) |",
+              "| Last upload | \(.lastAsyncUploadState // "–") |",
+              "| Taken down | \(.takenDown // false) |",
+              "| Warned | \(.warned // false) |"' status.json
+            echo
+            echo '_A draft that has not been submitted does not appear in this status._'
+            echo
+            echo '<details><summary>Full response</summary>'
+            echo
             echo '```json'
             cat status.json
             echo '```'
+            echo '</details>'
           } >> "$GITHUB_STEP_SUMMARY"
