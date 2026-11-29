@@ -15,6 +15,13 @@ on:
       - "skyscanner-extension/**"
       - ".github/workflows/skyscanner-extension.yml"
 
+# Only one run at a time, so two quick pushes can't both pass the "already uploaded" check and
+# upload the same version twice. A waiting run is not cancelled; if several queue up, only the
+# newest one stays, which is fine because every run builds from the latest checkout anyway.
+concurrency:
+  group: skyscanner-extension
+  cancel-in-progress: false
+
 jobs:
   build:
     runs-on: ubuntu-latest
