@@ -509,6 +509,13 @@
     // FORMATTING HELPERS (DATES, LINKS, CURRENCY)
     // ============================================================
 
+    // Escapes a value for use in HTML text or a double-quoted attribute. Every dynamic value that
+    // is put into an innerHTML template (saved settings, Skyscanner's price strings, links built
+    // from the page URL) goes through this; the template text itself is fixed.
+    function esc(value) {
+        return String(value).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+    }
+
     function fmtDate(d) {
         const y = d.getFullYear();
         const m = String(d.getMonth() + 1).padStart(2, "0");
@@ -921,7 +928,7 @@
             new Intl.DateTimeFormat(uiLang(), { weekday: "short" }).format(new Date(2024, 0, 7 + day)).replace(/\.$/, "");
         const daysHtml = (selected) =>
             DAY_ORDER.map(
-                (d) => `<button type="button" class="sky-day" data-day="${d}" aria-pressed="${selected.includes(d)}">${weekdayLabel(d)}</button>`,
+                (d) => `<button type="button" class="sky-day" data-day="${d}" aria-pressed="${selected.includes(d)}">${esc(weekdayLabel(d))}</button>`,
             ).join("");
 
         const styleTag = document.createElement("style");
@@ -935,10 +942,10 @@
         <div class="sky-head"><h3>${s.title}</h3><button id="sky-close" type="button" aria-label="${s.closePanel}" title="${s.closePanel}">✕</button></div>
         <details id="sky-settings" open>
           <summary>${s.settings}</summary>
-          <div class="sky-field"><label for="sky-range">${s.searchRange}</label><input id="sky-range" type="number" min="1" max="12" value="${rangeValue}"></div>
+          <div class="sky-field"><label for="sky-range">${s.searchRange}</label><input id="sky-range" type="number" min="1" max="12" value="${esc(rangeValue)}"></div>
           <div id="sky-range-hint" class="sky-hint" hidden>${s.rangeHint}</div>
-          <div class="sky-field"><label for="sky-target-w">${s.targetStay}</label><input id="sky-target-w" type="number" min="1" max="6" step="0.5" value="${targetStayValue}"></div>
-          <div class="sky-field"><label for="sky-tolerance">${s.flexibility} <span id="sky-nights-preview" style="color:#6b7280"></span></label><input id="sky-tolerance" type="number" min="0" max="100" value="${flexibilityValue}"></div>
+          <div class="sky-field"><label for="sky-target-w">${s.targetStay}</label><input id="sky-target-w" type="number" min="1" max="6" step="0.5" value="${esc(targetStayValue)}"></div>
+          <div class="sky-field"><label for="sky-tolerance">${s.flexibility} <span id="sky-nights-preview" style="color:#6b7280"></span></label><input id="sky-tolerance" type="number" min="0" max="100" value="${esc(flexibilityValue)}"></div>
           <div class="sky-days-field"><span class="sky-days-label">${s.outboundDays} <span class="sky-days-hint">· ${s.anyDay}</span></span><div class="sky-days" data-group="out">${daysHtml(outDaysValue)}</div></div>
           <div class="sky-days-field"><span class="sky-days-label">${s.returnDays} <span class="sky-days-hint">· ${s.anyDay}</span></span><div class="sky-days" data-group="in">${daysHtml(inDaysValue)}</div></div>
           <div class="sky-field"><label for="sky-direct-only">${s.directOnly}</label><input id="sky-direct-only" type="checkbox"${directOnlyValue ? " checked" : ""}></div>
@@ -1146,10 +1153,10 @@
         const realPrice = acceptablePrice(c.realStopPrices);
         const formatHint = currencyFormatFromPayload(c.realStopPrices);
         return `
-          <a class="sky-card${c.realStopPrices === null ? " sky-card-failed" : ""}" data-idx="${i}" href="${skyscannerLink(origin, destination, c.outDate, c.inDate)}" target="_blank" rel="noopener noreferrer">
+          <a class="sky-card${c.realStopPrices === null ? " sky-card-failed" : ""}" data-idx="${i}" href="${esc(skyscannerLink(origin, destination, c.outDate, c.inDate))}" target="_blank" rel="noopener noreferrer">
             <div class="sky-price-row">
               <span class="sky-rank">${i + 1}</span>
-              <span class="sky-price">${Number.isFinite(realPrice) ? formatPrice(realPrice, formatHint) : ""}</span>
+              <span class="sky-price">${Number.isFinite(realPrice) ? esc(formatPrice(realPrice, formatHint)) : ""}</span>
             </div>
             <div class="sky-dates">${fmtDate(c.outDate)} → ${fmtDate(c.inDate)} (${s.nightsSuffix(c.nights)})</div>
             <span class="sky-real-prices" data-real-prices>${c.realStopPrices !== undefined ? stopPricesLabel(c.realStopPrices, isShortestOneLayover) : ""}</span>
@@ -1246,7 +1253,7 @@
             if (muted) classes.push("sky-chip-muted");
             if (cat === "one" && isShortestOneLayover) classes.push("sky-chip-shortest-layover");
             const priceClass = cat === bestCat ? "sky-chip-best-price" : "";
-            return `<span class="${classes.join(" ")}">${prefix} <span class="${priceClass}">${formattedPrice}</span>${suffix}</span>`;
+            return `<span class="${classes.join(" ")}">${prefix} <span class="${priceClass}">${esc(formattedPrice)}</span>${suffix}</span>`;
         };
         const parts = [];
         if (stopPrices.direct?.isPresent) parts.push(chip("direct", s.direct, stopPrices.direct.formattedPrice, "", false));
@@ -1298,7 +1305,14 @@
             cardEl?.classList.remove("sky-card-failed");
             const oldPriceEl = cardEl?.querySelector(".sky-price");
             if (oldPriceEl) oldPriceEl.textContent = "";
-            if (pricesEl) pricesEl.innerHTML = `<span class="sky-loading"><span class="sky-spinner"></span>${s.checkingPrice}</span>`;
+            if (pricesEl) {
+                const loading = document.createElement("span");
+                loading.className = "sky-loading";
+                const spinner = document.createElement("span");
+                spinner.className = "sky-spinner";
+                loading.append(spinner, s.checkingPrice);
+                pricesEl.replaceChildren(loading);
+            }
             const url = skyscannerLink(lastOrigin, lastDestination, c.outDate, c.inDate);
             const payload = await scrapeInTab(url);
             if (isRetry) console.info(`[Sky] Retry for ${fmtDate(c.outDate)}→${fmtDate(c.inDate)}: ${payload ? "succeeded" : "failed again"}`);
