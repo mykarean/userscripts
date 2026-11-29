@@ -1,0 +1,77 @@
+name: cws-publish
+
+# Manual run: submits the draft that is currently uploaded in the Chrome Web Store dashboard for
+# review (the skyscanner-extension workflow only uploads drafts). Uses the same secrets and
+# variable as that workflow. Start it only after the draft has been checked in the dashboard.
+#
+# Publish type:
+#   DEFAULT_PUBLISH - the version goes live automatically once the review is approved
+#   STAGED_PUBLISH  - after the approval, publishing has to be triggered in the dashboard
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish_type:
+        description: What happens after the review is approved
+        type: choice
+        options:
+          - DEFAULT_PUBLISH
+          - STAGED_PUBLISH
+        default: DEFAULT_PUBLISH
+
+permissions:
+  contents: read
+
+# Shares the group with the upload workflow so the two never run at the same time
+concurrency:
+  group: skyscanner-extension
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      CWS_EXTENSION_ID: kbnmcobmhanehgpkooefcfinajdlhgef # public, not a secret
+    steps:
+      - name: Submit the draft for review
+        env:
+          CWS_CLIENT_ID: ${{ secrets.CWS_CLIENT_ID }}
+          CWS_CLIENT_SECRET: ${{ secrets.CWS_CLIENT_SECRET }}
+          CWS_REFRESH_TOKEN: ${{ secrets.CWS_REFRESH_TOKEN }}
+          CWS_PUBLISHER_ID: ${{ vars.CWS_PUBLISHER_ID }}
+          PUBLISH_TYPE: ${{ inputs.publish_type }}
+        run: |
+          set -euo pipefail
+          item="https://chromewebstore.googleapis.com/v2/publishers/$CWS_PUBLISHER_ID/items/$CWS_EXTENSION_ID"
+
+          token=$(curl -sS --fail-with-body https://oauth2.googleapis.com/token \
+            -d client_id="$CWS_CLIENT_ID" \
+            -d client_secret="$CWS_CLIENT_SECRET" \
+            -d refresh_token="$CWS_REFRESH_TOKEN" \
+            -d grant_type=refresh_token | jq -r '.access_token // empty')
+          if [ -z "$token" ]; then
+            echo "Could not get an access token (secrets missing or the refresh token was revoked)"
+            exit 1
+          fi
+          echo "::add-mask::$token"
+
+          # A version that is already in review would make the submission fail
+          pending=$(curl -sS --fail-with-body -H "Authorization: Bearer $token" "$item:fetchStatus" \
+            | jq -r '.submittedItemRevisionStatus.state // empty')
+          if [ "$pending" = "PENDING_REVIEW" ]; then
+            echo "A version is already in review - nothing submitted."
+            exit 1
+          fi
+
+          response=$(curl -sS --fail-with-body -X POST \
+            -H "Authorization: Bearer $token" \
+            -H "Content-Type: application/json" \
+            -d "{\"publishType\": \"$PUBLISH_TYPE\"}" \
+            "$item:publish")
+          echo "$response" | jq .
+          {
+            echo '### Submitted for review'
+            echo
+            echo "- Publish type: \`$PUBLISH_TYPE\`"
+            echo "- State: \`$(echo "$response" | jq -r '.state // "unknown"')\`"
+          } >> "$GITHUB_STEP_SUMMARY"
