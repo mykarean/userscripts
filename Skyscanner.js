@@ -1,5 +1,5 @@
 // ==UserScript==
-// @name         Cheapest Flights Finder for Flexible-Date Trips
+// @name         Cheapest Flights for Flexible-Date Round-Trips
 // @description  Finds the cheapest combination of outbound and return dates using flexible travel dates. Set the trip length and how far ahead to search – the script checks all matching date combinations and compares real prices and layovers, so you don't have to click through them one by one. To start, search a route on Skyscanner and choose "Flexible Dates" under travel dates.
 // @version      20261129.3
 // @author       mykarean
