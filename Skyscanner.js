@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Cheapest Round-Trip Dates Finder
 // @description  Finds the cheapest combination of outbound and return dates using flexible travel dates. Set the trip length and how far ahead to search – the script checks all matching date combinations and compares real prices and layovers, so you don't have to click through them one by one. To start, search a route on Skyscanner and choose "Flexible Dates" under travel dates.
-// @version      20261129
+// @version      20261129.1
 // @author       mykarean
 // @icon         data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAMAAADVRocKAAABIFBMVEXe4ddkY1+iYgjz55yny/hfpPydnZhOJBT34GtmVx8oHxn84ijcqx6pLQ8Ab/ykjSsAbe+Xjl/VWRCJvPzfs0kUhP4Ab/sAqv8Af78A//+DfWg5PUe+wb3HrZM/REwAcf38yBcAAAD7/Pr90hv7tw8FAgQAbPn8lQv7pQ0Acf30igwqGALmdRAAff8AcfwACyszJgb91yoAcfwYEwsASaoAVf8Acf0AOYtNKANLNwjRqBQAcf4BWccAGU0CY9j61kzSZw0AM3hrNwMBU7gAcfwqhvzm6erDOhJZRgkAJ2fQdQvPRBKuiQ9uSAT1yipuVggAI1kAQ5iLaQkAbPkCEzYAAP+NSQTPlw/hbA//5km4lxSWdgv++K/U5fq5ubVVVFDfWB0VAAAAYHRSTlP//////////////////27/Iv//////lAMEAf///////v8A//////7//5L///8Hb////1P//wO2/////yz//////////8///////////////////wv/Af////////////988r2VAAAK10lEQVR42r1aCVviTBIOAbkd1JnZ3W/2ICTpJCZgEoJyyM2ogFwiAyIe//9fbHUnIQfBmXHHrUcRQ/K+3XV1VTdUzieFwrn95rJYPAM5Pf3baaDAZfx5sXhZKJjPnNtvHKE8//04xzfcX56dXnzP/pZ8vzg9u7zH4zr/sZ8Aj/3y7CL7brk4u7RggggKP3JHxf8B3eIoHuV+FIII/p7LFb9n/4B8LxIwP0Ehd3SR/UNycZQr+AnOc5+yf1A+bQ1B2eM/y/5RObPnQH0MvsNAfYB+PFqiyPgv34MgCOaffZ9fkjlggvMf73BPIfCtx11/nJsE/8gV3wMv3DVUkEa5uY+iCNCY4K/790xggJTEZvQ4mmpoIAQzfL//CxMU3jGB7B2KvbDhlM5xuv6ooXowQxHAMcHFLxvUlhk6ZtlwmifC6VPUC2S4wATvcaGZRlEEnsHC88DQ3OdI1C/FWK9cEhz7doxrliKDp8f9MY2JtMa+aKPOf6YhIdtUkYHQomd5Sx1lnigdUFcKwlJZ8XwalBSoo3Mqd/+z4TdRjGKpl1e0aBIGNfRETUD1NYSM6WauoREjSZVGoBXuwchHPyNQE2xYb8WpcAjdAUodpZ/CPF/rawjNOS7FjMAKEo0C/egICM7edBshOzDYOIPN2Qp/Q51sdlDlwi2JqZn6UbQahwmG4KqBRqByp28ngyaKhhnxQWY4hlkfA4O6ScXTPPM4Rigxmk8tAhmVgjz6FAh2bNxbIKQ2sNvgCJ0lw5z0kH/IY4ZUBnXQo94CC+MJKNXpHPAJQbJERiR4OS5ylC/RCdkSikWj0ZCBZti3BXScYgA+/yBzQKFnEKrp2IV4mEG1qoAZAJ8XtzMQSg0VuDt2wqP8TiSgEBuOh5+oaBLfVUJfdKk9zAMDTximaMVhk3ArIODwJUIwRMTF6jNQ3HGUwrok07inCr4JDAyqhQEm63gGqUJH0Tkxj+WkTdAYNOYlEsJVhLTNaDwlExir8HRpgRLRaxZLCJmABcqfKNDxmgd9wHAZPVU11Co/opdLmr69uSFT4DZIFiWSIqrEj5DE8/k8Kn8tqShEsZZELbe9pHyptA4qEdv5hwfA4HAsIS35GkokEtXu4RDg4UepyHmew5PZ9LXqFOJYFJeotDC+XbOsQ2AlVC8BmNhocTLYNH8rM3PNeI3iMcXX63Vr8rgyCUYIJSvTUQ3+ARb4kcACyAi54Fn2VbUJzrwEZU03neYmhpJYn1S4NSFJk4ATqyb+k8Sq0aYrAi/LgP9KueHZaxL0ONJ2CBQgaOfzSxR6AfS4BW5TYGHWT0AbfYUEqMxXMr43+cJ6xbYxEHzyR8GEAQXFklFYUVou6C0+fqvHwxR7/RKCeXSXCji2T6LbFeiTn6COapx4gkChYd2FDsnT1JDFADJpxeOtDGQ8wz989sWOAkzgT0XqOEUjGH6c2+LXppAXtATjYwDWSSqNEte74+84ychL0CyVVZQxomw4M3+0cLi56e5ISfsZgAO97gw/hMrZYIKeir0eoRiMAaTKE8UnsMP0cVAZ/JbBJlB8+FQIkhiaBRPMzECk/hVK4jwGsFjtjzD0R13X03CxbxPYyqv80zd8iroG48MUhF2ChUaxT/FWqxV+CoeMdAriKQOAGhk4DigwhD0FC3++YAMlMQsgmGnXT6bT84y+Pq7WUmMYMU4Wo5QZYMD46JlCDVHBBMbdLkEJUU8kWVouP0mk+T62c9/RS7/PuGfAVUPB+NsocxNAqcDwIn5MHpKnmZrt+VaIOS/2BIzrPfi9XYImgrhqH8KqJd0cipw7gjkXkduJuPlrEPxzyFNH2gSQRHX+5mbIcOLNrcy580+62neFmEtD0+gOOs4eqqeKNAkgBWmwjJ20oXaQ2g+uGTDYmdAokGAT8YJHQ0kDLUpfPXXFlgCSKCQ5IOAfHpwZcNw0Cf4/9RJYH0p+H7p+xctYB0bU6PlVBOWazsgneOxyW7LSAGQhLXYDC0M/kIBp+TUEq4ygJo8zUDOVd7xok2IYkeBK20STQIewFN8eVt0Ejvr4uN996tmGFl7DTRuzyNgSwEKDJmbRwGxfN0rs8PYQE/SDCRj+i0tLUajX6gJKc/xmBUmq/NUXyWpVd6meqSW0GBn+zeFtLJEKJoDZfvk3BRLBhdpYrMxKygSyr8YwlUG96SVoIlxlWubbVPHobw9v2/n2yUns0TUDxkMANWN7Wa0osS4tilBi3ykMR6MNx0NOJeXwlgDajAWariRJEkVRXqJbGP3NLam42hqzuxDYBKTqkmV4CIqlGlIhXUlQz3dRYqLgZc2ZAZjkTkUKHgnc24+B9gl+O19xaWgXHgsMyyz2DKU6x5dX0xXHk8LCt6LVywOUIM2AAvZtE3xa2TMB3iPkkjbmYCK48+SkLqntXASwWELVDgw8WYeVwxOiINpI76xjAfgmidaVxDa94qEUq5gdiWODhRKKvkS/Jci6RRhiMIN2N/nll/F53khWSN8Arw0zELYEixhLPYXD4XicRpkUVsokEYtVYqF4ED4fLCvUGHR6Qq9cLteznkCDVBFfm8/iSqRGYg6qq3B87aTqt/CxmSWGRjt9mCfZWU+DIzNmVHPbl2B4ySu8RtocaLycfLolQG6ErkKKXD+yF1/aEZHuk95JyO6uaALutWyR5JjGvY0eAI91tG5lFG/P70p2tJ1eRFnMK1rQ+PeBiyQ4RR7XI1a77hDYxW8HddPkTgh8KMkVo+bkPq9Z/ciWyGaa15+ibgZXdQ2Fo7Jsy+bd+XwFL5Rm9bCZrwLQPeDk1YxmZu3eVvjkbkB6MxIklW63W4lBwIxxITeCPioTb0288KIfXt5OASahOKWjq8Mxt2pK5UGjsWhAwJTukDKCTjJ0HV7rZmoOQifY9BD/ka05cP2Bi6CY3bs/CRt/uB62KkqGD4LHmRryDqLN9xLeA4DVZgtV9LexdowI+M0ddCJUy1m+gtAx/KzZQTHavsLTLk8tUpdvbS3CzuLEwRdp2Y8u0xrqKwvQbQMpY+IiadrV4EAjXti/lwbjj7uWX3GsEB+WrRUM0LuKshQZXlFh2s0O5HtFUZB65wIpUPd7d4tKRtxpM6Gb7yLZUZE8pKuK0h0Su/KK2RBAB0byqHtPjdq3b41bZgcfwruCXbgLuxbLZRfyvVHptrHvk+XpEW/NbjOc4N6/pvZvOtZxv2FpRxwqaq/UGeDt6kVjUC4tkm0Jm8FyTNNvBEHY2XZ8Y0sNmraRiY7LjNnOh2MnuLgpbDpesZEDP8fp3k1BC6RCD4fycJmE9IKLZsF8nrxCHNJ2guCqA7j69Zm1OAT3puBb25q9BumQ1bL9hHuMeAN+CSEMwTUnK7wgHJA29fPBlV3C423NtzdmhXqv13QMF2HdesCeqXTHY8WaIPxefX4mlXzkSrA2Zs9/afN9++YKdx0RMkQzeZUbDfOMwrwEP1cHnyPPz+QZvLX8mwdQgknBPkcOvgpuzxQiNq8l9ub4b2/vYzWY7eXzFpF8cPCMVXOAr7m393/tgMK/7XxgNwbPkc/OuA8ixABsxH1A8a4jFgC7OnA1H5Q5cGIAsMCB4D5ied8hkclhjdiUiBUiW8tYh0TvOubarh0uEkrYc8z1voM6h4ToJRJ5jgh7Duree9ToIdnNc66jxg8/LP34496PP7D++CP3j//SwMd/7eHjv7jx8V89+T98eeYjvv7zX6miC/idACdhAAAAAElFTkSuQmCC
 // @include      /^https:\/\/www\.skyscanner\.[a-z.]+\/transport\/(flights|fluge|vols|vuelos)\/.+/
@@ -163,7 +163,6 @@
             maxLayover: (h, m) => ` (max. Zwischenstopp ${h}h ${m}m)`,
             couldNotLoad: "Konnte nicht geladen werden",
             noResults: "Keine Treffer im gewählten Zeitraum",
-            priceSnapshotFrom: (dt) => `Preis-Snapshot vom ${dt}`,
             localeError: "Markt/Währung konnten nicht automatisch erkannt werden. Bitte manuell angeben:",
             localeMarket: "Markt (z. B. DE)",
             localeCurrency: "Währung (z. B. EUR)",
@@ -204,7 +203,6 @@
             maxLayover: (h, m) => ` (max. layover ${h}h ${m}m)`,
             couldNotLoad: "Could not be loaded",
             noResults: "No matches in the selected range",
-            priceSnapshotFrom: (dt) => `Price snapshot from ${dt}`,
             localeError: "Could not auto-detect market/currency. Please enter them manually:",
             localeMarket: "Market (e.g. US)",
             localeCurrency: "Currency (e.g. USD)",
@@ -245,7 +243,6 @@
             maxLayover: (h, m) => ` (escala máx. ${h}h ${m}m)`,
             couldNotLoad: "No se pudo cargar",
             noResults: "Sin resultados en el rango seleccionado",
-            priceSnapshotFrom: (dt) => `Instantánea de precio del ${dt}`,
             localeError: "No se pudo detectar automáticamente el mercado/la moneda. Introdúzcalos manualmente:",
             localeMarket: "Mercado (p. ej. ES)",
             localeCurrency: "Moneda (p. ej. EUR)",
@@ -286,7 +283,6 @@
             maxLayover: (h, m) => ` (escale max. ${h}h ${m}m)`,
             couldNotLoad: "Impossible de charger",
             noResults: "Aucun résultat dans la période sélectionnée",
-            priceSnapshotFrom: (dt) => `Instantané des prix du ${dt}`,
             localeError: "Impossible de détecter automatiquement le marché/la devise. Veuillez les saisir manuellement :",
             localeMarket: "Marché (p. ex. FR)",
             localeCurrency: "Devise (p. ex. EUR)",
@@ -327,7 +323,6 @@
             maxLayover: (h, m) => ` (最長乗り継ぎ ${h}時間${m}分)`,
             couldNotLoad: "読み込めませんでした",
             noResults: "選択した期間に一致する結果はありません",
-            priceSnapshotFrom: (dt) => `価格のスナップショット：${dt}`,
             localeError: "市場/通貨を自動検出できませんでした。手動で入力してください：",
             localeMarket: "市場（例：JP）",
             localeCurrency: "通貨（例：JPY）",
@@ -458,20 +453,6 @@
     // EXTRACTING CANDIDATES FROM A GRID RESPONSE
     // ============================================================
 
-    function traceQuotedAt(traces, traceRefs) {
-        const ref = traceRefs?.[0];
-        const trace = ref != null ? traces?.[ref] : null;
-        const match = trace && /^\{[^}]*\}:(\d{12})/.exec(trace);
-        if (!match) return null;
-        const [, ts] = match;
-        const year = Number(ts.slice(0, 4));
-        const month = Number(ts.slice(4, 6));
-        const day = Number(ts.slice(6, 8));
-        const hour = Number(ts.slice(8, 10));
-        const minute = Number(ts.slice(10, 12));
-        return new Date(year, month - 1, day, hour, minute);
-    }
-
     // Debug helper: scans a raw grid response for its cheapest cell regardless of the nights
     // window, so two runs can be compared to see whether the underlying price data itself
     // changed between them (independent of any night-count filtering).
@@ -493,7 +474,6 @@
     function collectCandidates(gridResponse, todayDate, horizonDate, minNights, maxNights, acc, filters) {
         const grid = gridResponse?.PriceGrids?.Grid;
         if (!grid) return;
-        const traces = gridResponse.Traces;
         const [outYear, outMonth] = gridResponse.Outbound.split("-").map(Number);
         const [inYear, inMonth] = gridResponse.Inbound.split("-").map(Number);
         for (let col = 0; col < grid[0]?.length || 0; col++) {
@@ -508,13 +488,11 @@
                 const isDirect =
                     filters.directOnly || (directPrice != null && (indirectPrice == null || directPrice <= indirectPrice));
                 const price = isDirect ? directPrice : indirectPrice;
-                const traceRefs = (isDirect ? cell.Direct : cell.Indirect).TraceRefs;
-                const quotedAt = traceQuotedAt(traces, traceRefs);
                 const inDate = new Date(inYear, inMonth - 1, row + 1);
                 const nights = Math.round((inDate - outDate) / 86400000);
                 if (nights < minNights || nights > maxNights) continue;
                 if (!filters.inDays.has(inDate.getDay())) continue;
-                acc.push({ outDate, inDate, nights, price, isDirect, quotedAt });
+                acc.push({ outDate, inDate, nights, price, isDirect });
             }
         }
     }
@@ -536,9 +514,6 @@
         const m = String(d.getMonth() + 1).padStart(2, "0");
         const day = String(d.getDate()).padStart(2, "0");
         return `${y}-${m}-${day}`;
-    }
-    function fmtDateTime(d) {
-        return `${fmtDate(d)} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
     }
     function skyscannerLink(origin, destination, outDate, inDate) {
         const yymmdd = (d) => fmtDate(d).slice(2).replace(/-/g, "");
@@ -856,9 +831,8 @@
     .sky-card .sky-rank { flex:0 0 auto; width:20px; height:20px; border-radius:50%; background:#e2e5ea; color:#5b6472;
       font-size:11px; font-weight:700; display:flex; align-items:center; justify-content:center; }
     .sky-card .sky-price { color:#1f2430; font-weight:700; font-size:17px; cursor:default; }
-    /* Calendar price that has not been verified yet (may still change) */
-    .sky-card .sky-price.sky-price-pending { color:#8a929e; font-weight:600; }
-    .sky-card .sky-price.sky-price-pending::before { content:"~ "; }
+    /* No price is shown until it has been verified (the calendar price often changes) */
+    .sky-card .sky-price:empty { display:none; }
     .sky-card .sky-dates { color:#3a4250; margin-top:2px; }
     .sky-card .sky-real-prices { display:flex; flex-direction:column; align-items:flex-start; gap:3px; margin-top:6px; }
     .sky-card .sky-real-prices .sky-chip { background:#eef0f3; border-radius:4px; padding:2px 6px; font-size:11px; color:#3a4250; white-space:nowrap; }
@@ -1170,13 +1144,12 @@
     function cardHtml(c, i, isShortestOneLayover, origin, destination) {
         const s = t();
         const realPrice = acceptablePrice(c.realStopPrices);
-        const displayPrice = Number.isFinite(realPrice) ? realPrice : c.price;
         const formatHint = currencyFormatFromPayload(c.realStopPrices);
         return `
           <a class="sky-card${c.realStopPrices === null ? " sky-card-failed" : ""}" data-idx="${i}" href="${skyscannerLink(origin, destination, c.outDate, c.inDate)}" target="_blank" rel="noopener noreferrer">
             <div class="sky-price-row">
               <span class="sky-rank">${i + 1}</span>
-              <span class="sky-price${Number.isFinite(realPrice) ? "" : " sky-price-pending"}"${c.quotedAt ? ` title="${s.priceSnapshotFrom(fmtDateTime(c.quotedAt))}"` : ""}>${formatPrice(displayPrice, formatHint)}</span>
+              <span class="sky-price">${Number.isFinite(realPrice) ? formatPrice(realPrice, formatHint) : ""}</span>
             </div>
             <div class="sky-dates">${fmtDate(c.outDate)} → ${fmtDate(c.inDate)} (${s.nightsSuffix(c.nights)})</div>
             <span class="sky-real-prices" data-real-prices>${c.realStopPrices !== undefined ? stopPricesLabel(c.realStopPrices, isShortestOneLayover) : ""}</span>
@@ -1294,6 +1267,19 @@
 
     const hasRealPrices = (c) => Boolean(c.realStopPrices?.stopPrices);
 
+    // Moves the cards into price order while results are still coming in (cards without a price
+    // yet stay at the bottom). Only reorders the existing elements, so the loading cards keep
+    // their spinner; the rank badges are renumbered to match.
+    function reorderCardsLive(targetNights) {
+        const cards = [...resultsEl.querySelectorAll(".sky-card")];
+        cards.sort((a, b) => compareCandidates(lastTop[a.dataset.idx], lastTop[b.dataset.idx], targetNights));
+        cards.forEach((el, pos) => {
+            resultsEl.appendChild(el);
+            const rank = el.querySelector(".sky-rank");
+            if (rank) rank.textContent = String(pos + 1);
+        });
+    }
+
     async function fetchRealPrices(priorNote, targetNights, indices = lastTop.map((_, i) => i), isRetry = false) {
         const s = t();
         let done = 0;
@@ -1310,7 +1296,8 @@
             const cardEl = resultsEl.querySelector(`.sky-card[data-idx="${i}"]`);
             const pricesEl = cardEl?.querySelector("[data-real-prices]");
             cardEl?.classList.remove("sky-card-failed");
-            cardEl?.querySelector(".sky-price")?.classList.add("sky-price-pending");
+            const oldPriceEl = cardEl?.querySelector(".sky-price");
+            if (oldPriceEl) oldPriceEl.textContent = "";
             if (pricesEl) pricesEl.innerHTML = `<span class="sky-loading"><span class="sky-spinner"></span>${s.checkingPrice}</span>`;
             const url = skyscannerLink(lastOrigin, lastDestination, c.outDate, c.inDate);
             const payload = await scrapeInTab(url);
@@ -1320,10 +1307,8 @@
             if (pricesEl) pricesEl.innerHTML = stopPricesLabel(payload);
             const priceEl = cardEl?.querySelector(".sky-price");
             const realPrice = acceptablePrice(payload);
-            if (priceEl && Number.isFinite(realPrice)) {
-                priceEl.textContent = formatPrice(realPrice, currencyFormatFromPayload(payload));
-                priceEl.classList.remove("sky-price-pending");
-            }
+            if (priceEl && Number.isFinite(realPrice)) priceEl.textContent = formatPrice(realPrice, currencyFormatFromPayload(payload));
+            reorderCardsLive(targetNights);
             done++;
             setProgress(done / total);
             setStatus(s.checkingPrices(done, total));
@@ -1349,8 +1334,11 @@
     // only beat the current top cards if its calendar price is below the worst top price. Check
     // such dates in small rounds until none is left (or MAX_VERIFIED is reached), then keep the
     // best cards. Direct-only searches compare like with like, so nothing to do there.
+    // A failed lookup (likely bot protection) stops the extension: it starts only when all top
+    // cards have a price (a successful retry calls this again), and a failure within a round ends
+    // it, keeping the failed dates as cards so they can be retried instead of silently dropping them.
     async function extendWithBetterCandidates(targetNights) {
-        if (directOnly) return;
+        if (directOnly || lastTop.some((c) => !hasRealPrices(c))) return;
         const s = t();
         const checked = () => [...lastTop, ...verifiedExtras];
         const priced = () =>
@@ -1381,12 +1369,13 @@
                     showProgress();
                 }),
             );
-            // Nothing came back (e.g. bot protection) - more rounds would only fail as well
-            if (next.every((c) => !hasRealPrices(c))) break;
+            if (next.some((c) => !hasRealPrices(c))) break;
         }
         if (!extended) return;
         const merged = checked().sort((a, b) => compareCandidates(a, b, targetNights));
-        lastTop = pickDiverse(merged, TOP_COUNT);
+        const failedOnes = merged.filter((c) => !hasRealPrices(c)).slice(0, TOP_COUNT);
+        const withPrice = merged.filter(hasRealPrices);
+        lastTop = [...pickDiverse(withPrice, TOP_COUNT - failedOnes.length), ...failedOnes];
         verifiedExtras = merged.filter((c) => !lastTop.includes(c));
         console.info(`[Sky] Checked ${merged.length} dates in total to find the best ${TOP_COUNT}`);
         renderCards();
