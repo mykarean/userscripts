@@ -99,7 +99,8 @@ const firefoxManifest = {
   host_permissions: matches,
   browser_specific_settings: {
     gecko: {
-      id: "flexible-date-round-trips@mykarean.github.io",
+      // Permanent once published; a deleted add-on's id can never be used again on addons.mozilla.org
+      id: "flexible-roundtrip-flights@mykarean.github.io",
       // 140 / 142 are the first versions that know data_collection_permissions
       strict_min_version: "140.0",
       data_collection_permissions: { required: ["none"] },
