@@ -1,13 +1,22 @@
 name: skyscanner-extension
 
-# Builds a Chrome/Edge extension (Manifest V3) from Skyscanner.js (the same file as on Greasy
-# Fork), stores it as an artifact and uploads it to the Chrome Web Store on a new @version
-# (once the secrets CWS_CLIENT_ID, CWS_CLIENT_SECRET and CWS_REFRESH_TOKEN as well as the
-# repository variable CWS_PUBLISHER_ID - dashboard: Publisher > Settings - are set).
-# Only runs when Skyscanner.js or the extension files change.
+# Builds a Chrome/Edge extension (Manifest V3) and a Firefox variant from Skyscanner.js (the same
+# file as on Greasy Fork) and keeps the Chrome Web Store up to date:
+#
+#   - Every new @version is uploaded as a draft and submitted for review automatically.
+#   - If a version is still in review, nothing is uploaded; the scheduled run (every 2 hours) tries
+#     again later. Every run builds the newest commit on main, so a newer commit simply replaces
+#     an older version that has not been uploaded yet - there is no schedule to cancel.
+#   - The cws-v<version> tag marks a version as submitted (set only after the submission worked).
+#
+# Needs the secrets CWS_CLIENT_ID, CWS_CLIENT_SECRET, CWS_REFRESH_TOKEN and the repository variable
+# CWS_PUBLISHER_ID (dashboard: Publisher > Settings); without them it only builds the artifacts.
+# Manual runs: workflow_dispatch. Status: cws-status.yml. Manual submission: cws-publish.yml.
 
 on:
   workflow_dispatch:
+  schedule:
+    - cron: "23 */2 * * *" # retry while a review is running
   push:
     branches: [main]
     paths:
@@ -15,7 +24,7 @@ on:
       - "skyscanner-extension/**"
       - ".github/workflows/skyscanner-extension.yml"
 
-# Only one run at a time, so two quick pushes can't both pass the "already uploaded" check and
+# Only one run at a time, so two quick pushes can't both pass the "already submitted" check and
 # upload the same version twice. A waiting run is not cancelled; if several queue up, only the
 # newest one stays, which is fine because every run builds from the latest checkout anyway.
 concurrency:
@@ -44,42 +53,78 @@ jobs:
         run: node skyscanner-extension/build.js
 
       # Upload the folder directly: GitHub zips it itself, and unpacked manifest.json sits in the
-      # root -> "Load unpacked" in Chrome works right away.
+      # root -> "Load unpacked" in Chrome works right away. (Not for the scheduled retries.)
       - uses: actions/upload-artifact@v4
+        if: github.event_name != 'schedule'
         with:
           name: skyscanner-extension
           path: dist/
 
-      # Firefox build for testing: unpack it, then about:debugging -> This Firefox -> "Load
-      # Temporary Add-on..." and pick manifest.json (no store upload for Firefox yet).
+      # Firefox build: unpack it, then about:debugging -> This Firefox -> "Load Temporary
+      # Add-on..." and pick manifest.json, or zip it for addons.mozilla.org (no automatic upload).
       - uses: actions/upload-artifact@v4
+        if: github.event_name != 'schedule'
         with:
           name: skyscanner-extension-firefox
           path: dist-firefox/
 
-      # --- Chrome Web Store: upload only on a new version and if the secrets exist ---
-      # The store rejects equal/lower versions; the cws-v<version> tag serves as the marker.
-      - name: Check whether the version was already uploaded
+      # --- Chrome Web Store ---
+      - name: Decide what to do in the Web Store
         id: cws
+        env:
+          CWS_CLIENT_ID: ${{ secrets.CWS_CLIENT_ID }}
+          CWS_CLIENT_SECRET: ${{ secrets.CWS_CLIENT_SECRET }}
+          CWS_REFRESH_TOKEN: ${{ secrets.CWS_REFRESH_TOKEN }}
+          CWS_PUBLISHER_ID: ${{ vars.CWS_PUBLISHER_ID }}
         run: |
+          set -euo pipefail
           VERSION=$(jq -r .version dist/manifest.json)
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          decide() {
+            echo "release=$1" >> "$GITHUB_OUTPUT"
+            echo "$2"
+            echo "- $2" >> "$GITHUB_STEP_SUMMARY"
+          }
+
           if [ "$HAS_CWS" != "true" ]; then
-            echo "upload=false" >> "$GITHUB_OUTPUT"
-            echo "CWS secrets/variable missing -> upload skipped"
-          elif git ls-remote --exit-code --tags origin "refs/tags/cws-v$VERSION" >/dev/null 2>&1; then
-            echo "upload=false" >> "$GITHUB_OUTPUT"
-            echo "Version $VERSION was already uploaded -> skipped"
+            decide false "CWS secrets/variable missing -> nothing to do"
+            exit 0
+          fi
+          if git ls-remote --exit-code --tags origin "refs/tags/cws-v$VERSION" >/dev/null 2>&1; then
+            decide false "Version $VERSION was already submitted -> nothing to do"
+            exit 0
+          fi
+
+          token=$(curl -sS --fail-with-body https://oauth2.googleapis.com/token \
+            -d client_id="$CWS_CLIENT_ID" \
+            -d client_secret="$CWS_CLIENT_SECRET" \
+            -d refresh_token="$CWS_REFRESH_TOKEN" \
+            -d grant_type=refresh_token | jq -r '.access_token // empty')
+          if [ -z "$token" ]; then
+            echo "Could not get an access token (secrets missing or the refresh token was revoked)"
+            exit 1
+          fi
+          echo "::add-mask::$token"
+
+          status=$(curl -sS --fail-with-body -H "Authorization: Bearer $token" \
+            "https://chromewebstore.googleapis.com/v2/publishers/$CWS_PUBLISHER_ID/items/$CWS_EXTENSION_ID:fetchStatus")
+          pending=$(echo "$status" | jq -r '.submittedItemRevisionStatus.state // empty')
+          published=$(echo "$status" | jq -r '.publishedItemRevisionStatus.distributionChannels[0].crxVersion // empty')
+
+          if [ "$pending" = "PENDING_REVIEW" ]; then
+            decide false "A version is in review -> waiting; the next scheduled run tries again (wanted: $VERSION)"
+          elif [ "$published" = "$VERSION" ]; then
+            decide false "Version $VERSION is already published -> nothing to do"
           else
-            echo "upload=true" >> "$GITHUB_OUTPUT"
+            decide true "Version $VERSION is uploaded and submitted for review"
           fi
 
       - name: Zip for the Web Store
-        if: steps.cws.outputs.upload == 'true'
+        if: steps.cws.outputs.release == 'true'
         run: cd dist && zip -r ../skyscanner-extension.zip .
 
       - name: Upload to the Web Store
-        if: steps.cws.outputs.upload == 'true'
+        if: steps.cws.outputs.release == 'true'
         # Pinned to the commit (= v7.0.0): the action receives the store secrets, and a moved tag
         # could otherwise run foreign code with them. v7 uses the Web Store API v2.
         uses: mnao305/chrome-extension-upload@f549d5d654694a7722d6abfa64c97409ad5e64c1
@@ -90,10 +135,38 @@ jobs:
           client-id: ${{ secrets.CWS_CLIENT_ID }}
           client-secret: ${{ secrets.CWS_CLIENT_SECRET }}
           refresh-token: ${{ secrets.CWS_REFRESH_TOKEN }}
-          publish: false # draft in the dashboard; set to true to submit directly
+          publish: false # the draft is submitted in the next step
+
+      - name: Submit for review
+        if: steps.cws.outputs.release == 'true'
+        env:
+          CWS_CLIENT_ID: ${{ secrets.CWS_CLIENT_ID }}
+          CWS_CLIENT_SECRET: ${{ secrets.CWS_CLIENT_SECRET }}
+          CWS_REFRESH_TOKEN: ${{ secrets.CWS_REFRESH_TOKEN }}
+          CWS_PUBLISHER_ID: ${{ vars.CWS_PUBLISHER_ID }}
+        run: |
+          set -euo pipefail
+          token=$(curl -sS --fail-with-body https://oauth2.googleapis.com/token \
+            -d client_id="$CWS_CLIENT_ID" \
+            -d client_secret="$CWS_CLIENT_SECRET" \
+            -d refresh_token="$CWS_REFRESH_TOKEN" \
+            -d grant_type=refresh_token | jq -r '.access_token // empty')
+          if [ -z "$token" ]; then
+            echo "Could not get an access token"
+            exit 1
+          fi
+          echo "::add-mask::$token"
+          # DEFAULT_PUBLISH: the version goes live automatically once the review is approved
+          response=$(curl -sS --fail-with-body -X POST \
+            -H "Authorization: Bearer $token" \
+            -H "Content-Type: application/json" \
+            -d '{"publishType": "DEFAULT_PUBLISH"}' \
+            "https://chromewebstore.googleapis.com/v2/publishers/$CWS_PUBLISHER_ID/items/$CWS_EXTENSION_ID:publish")
+          echo "$response" | jq .
+          echo "- Submitted: state \`$(echo "$response" | jq -r '.state // "unknown"')\`" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Mark version
-        if: steps.cws.outputs.upload == 'true'
+        if: steps.cws.outputs.release == 'true'
         run: |
           git tag "cws-v${{ steps.cws.outputs.version }}"
           git push origin "cws-v${{ steps.cws.outputs.version }}"
