@@ -1093,8 +1093,7 @@ function getImdbTypeAndYear() {
 function pickMyAnimeListMatch(items, type, year, titles) {
     const mediaTypes = type === "tv" ? ["TV", "ONA", "OVA"] : ["Movie"];
     const candidates = items.filter(
-        (item) =>
-            mediaTypes.includes(item.payload?.media_type) && Math.abs((item.payload?.start_year ?? Infinity) - year) <= 1,
+        (item) => mediaTypes.includes(item.payload?.media_type) && Math.abs((item.payload?.start_year ?? Infinity) - year) <= 1,
     );
 
     const exactMatch = candidates.find((item) => item.payload.start_year === year);
@@ -1370,4 +1369,3 @@ async function main() {
 
 main();
 // GM_setValue("authorsMode", true);
-
