@@ -1,11 +1,20 @@
 name: cws-status
 
-# Manual run: prints the Chrome Web Store status of the Skyscanner extension (published version,
-# draft, review state) to the log and the run summary. Uses the same secrets and variable as
-# the skyscanner-extension workflow; only the status is printed, never a credential.
+# Manual run: prints the Chrome Web Store status of the Skyscanner or IMDb extension (published
+# version, draft, review state) to the log and the run summary. Uses the same secrets and
+# variables as the skyscanner-extension / imdb-extension workflows (the imdb item id comes from
+# CWS_IMDB_EXTENSION_ID); only the status is printed, never a credential.
 
 on:
   workflow_dispatch:
+    inputs:
+      extension:
+        description: Which extension
+        type: choice
+        options:
+          - skyscanner
+          - imdb
+        default: skyscanner
 
 permissions:
   contents: read
@@ -14,7 +23,8 @@ jobs:
   status:
     runs-on: ubuntu-latest
     env:
-      CWS_EXTENSION_ID: kbnmcobmhanehgpkooefcfinajdlhgef # public, not a secret
+      # public, not a secret
+      CWS_EXTENSION_ID: ${{ inputs.extension == 'imdb' && vars.CWS_IMDB_EXTENSION_ID || 'kbnmcobmhanehgpkooefcfinajdlhgef' }}
     steps:
       - name: Fetch the Web Store status
         env:
@@ -24,6 +34,10 @@ jobs:
           CWS_PUBLISHER_ID: ${{ vars.CWS_PUBLISHER_ID }}
         run: |
           set -euo pipefail
+          if [ -z "$CWS_EXTENSION_ID" ]; then
+            echo "No extension id (repository variable CWS_IMDB_EXTENSION_ID is not set)"
+            exit 1
+          fi
           token=$(curl -sS --fail-with-body https://oauth2.googleapis.com/token \
             -d client_id="$CWS_CLIENT_ID" \
             -d client_secret="$CWS_CLIENT_SECRET" \

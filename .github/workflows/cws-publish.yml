@@ -1,8 +1,11 @@
 name: cws-publish
 
 # Manual run: submits the draft that is currently uploaded in the Chrome Web Store dashboard for
-# review (the skyscanner-extension workflow only uploads drafts). Uses the same secrets and
-# variable as that workflow. Start it only after the draft has been checked in the dashboard.
+# review (the skyscanner-extension / imdb-extension workflows only upload drafts). Uses the same
+# secrets and variables as those workflows. Start it only after the draft has been checked in the
+# dashboard.
+#
+# Extension: skyscanner or imdb (the imdb item id comes from the variable CWS_IMDB_EXTENSION_ID)
 #
 # Publish type:
 #   DEFAULT_PUBLISH - the version goes live automatically once the review is approved
@@ -11,6 +14,13 @@ name: cws-publish
 on:
   workflow_dispatch:
     inputs:
+      extension:
+        description: Which extension
+        type: choice
+        options:
+          - skyscanner
+          - imdb
+        default: skyscanner
       publish_type:
         description: What happens after the review is approved
         type: choice
@@ -22,16 +32,18 @@ on:
 permissions:
   contents: read
 
-# Shares the group with the upload workflow so the two never run at the same time
+# Shares the group with the upload workflow of the same extension so the two never run at the
+# same time (groups: skyscanner-extension, imdb-extension)
 concurrency:
-  group: skyscanner-extension
+  group: ${{ inputs.extension }}-extension
   cancel-in-progress: false
 
 jobs:
   publish:
     runs-on: ubuntu-latest
     env:
-      CWS_EXTENSION_ID: kbnmcobmhanehgpkooefcfinajdlhgef # public, not a secret
+      # public, not a secret
+      CWS_EXTENSION_ID: ${{ inputs.extension == 'imdb' && vars.CWS_IMDB_EXTENSION_ID || 'kbnmcobmhanehgpkooefcfinajdlhgef' }}
     steps:
       - name: Submit the draft for review
         env:
@@ -42,6 +54,10 @@ jobs:
           PUBLISH_TYPE: ${{ inputs.publish_type }}
         run: |
           set -euo pipefail
+          if [ -z "$CWS_EXTENSION_ID" ]; then
+            echo "No extension id (repository variable CWS_IMDB_EXTENSION_ID is not set)"
+            exit 1
+          fi
           item="https://chromewebstore.googleapis.com/v2/publishers/$CWS_PUBLISHER_ID/items/$CWS_EXTENSION_ID"
 
           token=$(curl -sS --fail-with-body https://oauth2.googleapis.com/token \

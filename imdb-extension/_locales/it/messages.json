@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "IMDb con valutazioni aggiuntive",
+    "description": "Extension name"
+  },
+  "extDescription": {
+    "message": "Aggiunge a IMDb le valutazioni di TMDB, Douban, Metacritic, Rotten Tomatoes e MyAnimeList. Ogni fonte può essere disattivata.",
+    "description": "Extension description (max. 132 characters)"
+  },
+  "actionTitle": {
+    "message": "Configura le valutazioni IMDb (in una pagina titolo di IMDb)",
+    "description": "Tooltip of the toolbar button"
+  }
+}

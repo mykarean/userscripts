@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "IMDb 追加レーティング表示",
+    "description": "Extension name"
+  },
+  "extDescription": {
+    "message": "IMDbの作品ページにTMDB、Douban、Metacritic、Rotten Tomatoes、MyAnimeListの評価を追加します。各ソースは個別にオフにできます。",
+    "description": "Extension description (max. 132 characters)"
+  },
+  "actionTitle": {
+    "message": "IMDbの評価を設定（IMDbの作品ページで）",
+    "description": "Tooltip of the toolbar button"
+  }
+}

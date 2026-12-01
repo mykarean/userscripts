@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy Policy – IMDb with additional ratings</title>
+<style>
+  :root { color-scheme: light dark; --bg: #fff; --fg: #1a2233; --muted: #5b6577; --accent: #0b5fc4; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #0f1623; --fg: #e6ebf5; --muted: #98a3b8; --accent: #5aa9ff; } }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 42rem; margin: 0 auto; padding: 2.5rem 1rem 4rem; }
+  h1 { font-size: 1.7rem; line-height: 1.25; }
+  h2 { font-size: 1.15rem; margin-top: 2rem; }
+  .meta { color: var(--muted); }
+  a { color: var(--accent); }
+  code { font-size: .92em; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Privacy Policy – IMDb with additional ratings</h1>
+  <p class="meta">Browser extension · Last updated: 2026-12-01</p>
+
+  <h2>Summary</h2>
+  <p>This extension has <strong>no backend, no analytics and no advertising</strong>, and the developer receives no data. To show additional ratings it contacts the public rating websites listed below directly from your browser. It does not collect or sell personal data.</p>
+
+  <h2>What the extension does</h2>
+  <p>On IMDb title pages (<code>imdb.com/title/…</code>) the extension adds ratings from TMDB, Douban, Metacritic, Rotten Tomatoes and MyAnimeList below the IMDb rating. Each source can be switched off in the configuration (toolbar button).</p>
+
+  <h2>Data sent to third parties</h2>
+  <p>For each IMDb title page you open, the extension sends requests to the sources you have enabled. The requests contain only information about the <em>title</em>, never about you:</p>
+  <ul>
+    <li>the IMDb ID of the title (<code>tt…</code>) and, where needed to find the title there, its name and year,</li>
+    <li>to: <code>api.themoviedb.org</code> (TMDB), <code>api.douban.com</code> (Douban), <code>www.wikidata.org</code> (to look up the matching Metacritic, Rotten Tomatoes and MyAnimeList pages), <code>www.metacritic.com</code>, <code>www.rottentomatoes.com</code>, <code>api.jikan.moe</code> and <code>myanimelist.net</code>.</li>
+  </ul>
+  <p>The requests are sent without cookies and without any account or identifier of yours, but like any web request they reach these sites together with your IP address. Their handling of that data is governed by their own privacy policies. Because the requests reveal which title you are viewing, you can switch off any source you do not want to contact.</p>
+
+  <h2>Data stored locally</h2>
+  <p>Your settings (which sources are enabled) are stored in your browser (<code>localStorage</code> of the IMDb page, keys starting with <code>gm_</code>). This data never leaves your device and can be removed by clearing the site data for imdb.com or by uninstalling the extension.</p>
+
+  <h2>Permissions</h2>
+  <ul>
+    <li><strong>imdb.com title pages:</strong> to read the page and display the ratings.</li>
+    <li><strong>The rating sites listed above:</strong> to request their ratings (these requests cannot be made from the IMDb page itself because of browser cross-origin rules).</li>
+  </ul>
+  <p>No other browser API permissions are requested.</p>
+
+  <h2>Changes</h2>
+  <p>If this policy changes, the updated version will be published at this address with a new date.</p>
+
+  <h2>Contact</h2>
+  <p>Questions can be filed as an issue at <a href="https://github.com/mykarean/userscripts/issues">github.com/mykarean/userscripts/issues</a>.</p>
+</main>
+</body>
+</html>

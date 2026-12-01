@@ -1,0 +1,176 @@
+name: imdb-extension
+
+# Builds a Chrome/Edge extension (Manifest V3) and a Firefox variant from IMDb.js (the same
+# file as on Greasy Fork) and keeps the Chrome Web Store up to date:
+#
+#   - Every new @version is uploaded as a draft and submitted for review automatically.
+#   - If a version is still in review, nothing is uploaded; the scheduled run (every 2 hours) tries
+#     again later. Every run builds the newest commit on main, so a newer commit simply replaces
+#     an older version that has not been uploaded yet - there is no schedule to cancel.
+#   - The cws-imdb-v<version> tag marks a version as submitted (set only after the submission
+#     worked). The prefix differs from the Skyscanner tags (cws-v<version>) on purpose: both
+#     scripts use date versions, so the same version number can occur in both.
+#
+# Needs the secrets CWS_CLIENT_ID, CWS_CLIENT_SECRET, CWS_REFRESH_TOKEN (shared with the
+# Skyscanner extension) and the repository variables CWS_PUBLISHER_ID (shared) and
+# CWS_IMDB_EXTENSION_ID (the item id of this extension; it exists only after the first upload of
+# the draft in the dashboard). Without them it only builds the artifacts.
+# Manual runs: workflow_dispatch. Status / manual submission: cws-status.yml / cws-publish.yml.
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "41 */2 * * *" # retry while a review is running
+  push:
+    branches: [main]
+    paths:
+      - "IMDb.js"
+      - "imdb-extension/**"
+      - ".github/workflows/imdb-extension.yml"
+
+# Only one run at a time, so two quick pushes can't both pass the "already submitted" check and
+# upload the same version twice. A waiting run is not cancelled; if several queue up, only the
+# newest one stays, which is fine because every run builds from the latest checkout anyway.
+concurrency:
+  group: imdb-extension
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # for the cws-imdb-v<version> tag
+    env:
+      CWS_EXTENSION_ID: ${{ vars.CWS_IMDB_EXTENSION_ID }} # public, not a secret
+      HAS_CWS: ${{ secrets.CWS_REFRESH_TOKEN != '' && vars.CWS_PUBLISHER_ID != '' && vars.CWS_IMDB_EXTENSION_ID != '' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # The build logic lives in imdb-extension/build.js (the same command can be run locally).
+      # It reads IMDb.js straight from the checkout instead of curl from
+      # raw.githubusercontent.com (which can still serve the old, cached version after a push).
+      - name: Build extension
+        run: node imdb-extension/build.js
+
+      # Upload the folder directly: GitHub zips it itself, and unpacked manifest.json sits in the
+      # root -> "Load unpacked" in Chrome works right away. (Not for the scheduled retries.)
+      - uses: actions/upload-artifact@v4
+        if: github.event_name != 'schedule'
+        with:
+          name: imdb-extension
+          path: dist-imdb/
+
+      # Firefox build: unpack it, then about:debugging -> This Firefox -> "Load Temporary
+      # Add-on..." and pick manifest.json, or zip it for addons.mozilla.org (no automatic upload).
+      - uses: actions/upload-artifact@v4
+        if: github.event_name != 'schedule'
+        with:
+          name: imdb-extension-firefox
+          path: dist-imdb-firefox/
+
+      # --- Chrome Web Store ---
+      - name: Decide what to do in the Web Store
+        id: cws
+        env:
+          CWS_CLIENT_ID: ${{ secrets.CWS_CLIENT_ID }}
+          CWS_CLIENT_SECRET: ${{ secrets.CWS_CLIENT_SECRET }}
+          CWS_REFRESH_TOKEN: ${{ secrets.CWS_REFRESH_TOKEN }}
+          CWS_PUBLISHER_ID: ${{ vars.CWS_PUBLISHER_ID }}
+        run: |
+          set -euo pipefail
+          VERSION=$(jq -r .version dist-imdb/manifest.json)
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          decide() {
+            echo "release=$1" >> "$GITHUB_OUTPUT"
+            echo "$2"
+            echo "- $2" >> "$GITHUB_STEP_SUMMARY"
+          }
+
+          if [ "$HAS_CWS" != "true" ]; then
+            decide false "CWS secrets/variables missing (incl. CWS_IMDB_EXTENSION_ID) -> nothing to do"
+            exit 0
+          fi
+          if git ls-remote --exit-code --tags origin "refs/tags/cws-imdb-v$VERSION" >/dev/null 2>&1; then
+            decide false "Version $VERSION was already submitted -> nothing to do"
+            exit 0
+          fi
+
+          token=$(curl -sS --fail-with-body https://oauth2.googleapis.com/token \
+            -d client_id="$CWS_CLIENT_ID" \
+            -d client_secret="$CWS_CLIENT_SECRET" \
+            -d refresh_token="$CWS_REFRESH_TOKEN" \
+            -d grant_type=refresh_token | jq -r '.access_token // empty')
+          if [ -z "$token" ]; then
+            echo "Could not get an access token (secrets missing or the refresh token was revoked)"
+            exit 1
+          fi
+          echo "::add-mask::$token"
+
+          status=$(curl -sS --fail-with-body -H "Authorization: Bearer $token" \
+            "https://chromewebstore.googleapis.com/v2/publishers/$CWS_PUBLISHER_ID/items/$CWS_EXTENSION_ID:fetchStatus")
+          pending=$(echo "$status" | jq -r '.submittedItemRevisionStatus.state // empty')
+          published=$(echo "$status" | jq -r '.publishedItemRevisionStatus.distributionChannels[0].crxVersion // empty')
+
+          if [ "$pending" = "PENDING_REVIEW" ]; then
+            decide false "A version is in review -> waiting; the next scheduled run tries again (wanted: $VERSION)"
+          elif [ "$published" = "$VERSION" ]; then
+            decide false "Version $VERSION is already published -> nothing to do"
+          else
+            decide true "Version $VERSION is uploaded and submitted for review"
+          fi
+
+      - name: Zip for the Web Store
+        if: steps.cws.outputs.release == 'true'
+        run: cd dist-imdb && zip -r ../imdb-extension.zip .
+
+      - name: Upload to the Web Store
+        if: steps.cws.outputs.release == 'true'
+        # Pinned to the commit (= v7.0.0): the action receives the store secrets, and a moved tag
+        # could otherwise run foreign code with them. v7 uses the Web Store API v2.
+        uses: mnao305/chrome-extension-upload@f549d5d654694a7722d6abfa64c97409ad5e64c1
+        with:
+          file-path: imdb-extension.zip
+          extension-id: ${{ env.CWS_EXTENSION_ID }}
+          publisher-id: ${{ vars.CWS_PUBLISHER_ID }}
+          client-id: ${{ secrets.CWS_CLIENT_ID }}
+          client-secret: ${{ secrets.CWS_CLIENT_SECRET }}
+          refresh-token: ${{ secrets.CWS_REFRESH_TOKEN }}
+          publish: false # the draft is submitted in the next step
+
+      - name: Submit for review
+        if: steps.cws.outputs.release == 'true'
+        env:
+          CWS_CLIENT_ID: ${{ secrets.CWS_CLIENT_ID }}
+          CWS_CLIENT_SECRET: ${{ secrets.CWS_CLIENT_SECRET }}
+          CWS_REFRESH_TOKEN: ${{ secrets.CWS_REFRESH_TOKEN }}
+          CWS_PUBLISHER_ID: ${{ vars.CWS_PUBLISHER_ID }}
+        run: |
+          set -euo pipefail
+          token=$(curl -sS --fail-with-body https://oauth2.googleapis.com/token \
+            -d client_id="$CWS_CLIENT_ID" \
+            -d client_secret="$CWS_CLIENT_SECRET" \
+            -d refresh_token="$CWS_REFRESH_TOKEN" \
+            -d grant_type=refresh_token | jq -r '.access_token // empty')
+          if [ -z "$token" ]; then
+            echo "Could not get an access token"
+            exit 1
+          fi
+          echo "::add-mask::$token"
+          # DEFAULT_PUBLISH: the version goes live automatically once the review is approved
+          response=$(curl -sS --fail-with-body -X POST \
+            -H "Authorization: Bearer $token" \
+            -H "Content-Type: application/json" \
+            -d '{"publishType": "DEFAULT_PUBLISH"}' \
+            "https://chromewebstore.googleapis.com/v2/publishers/$CWS_PUBLISHER_ID/items/$CWS_EXTENSION_ID:publish")
+          echo "$response" | jq .
+          echo "- Submitted: state \`$(echo "$response" | jq -r '.state // "unknown"')\`" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Mark version
+        if: steps.cws.outputs.release == 'true'
+        run: |
+          git tag "cws-imdb-v${{ steps.cws.outputs.version }}"
+          git push origin "cws-imdb-v${{ steps.cws.outputs.version }}"
