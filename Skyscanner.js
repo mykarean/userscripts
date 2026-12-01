@@ -1,10 +1,10 @@
 // ==UserScript==
 // @name         Cheapest Flights for Flexible-Date Round-Trips
 // @description  Finds the cheapest combination of outbound and return dates using flexible travel dates. Set the trip length and how far ahead to search – the script checks all matching date combinations and compares real prices and layovers, so you don't have to click through them one by one. To start, search a route on Skyscanner and choose "Flexible Dates" under travel dates.
-// @version      20261129.3
+// @version      20261201
 // @author       mykarean
 // @icon         data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAMAAADVRocKAAABIFBMVEXe4ddkY1+iYgjz55yny/hfpPydnZhOJBT34GtmVx8oHxn84ijcqx6pLQ8Ab/ykjSsAbe+Xjl/VWRCJvPzfs0kUhP4Ab/sAqv8Af78A//+DfWg5PUe+wb3HrZM/REwAcf38yBcAAAD7/Pr90hv7tw8FAgQAbPn8lQv7pQ0Acf30igwqGALmdRAAff8AcfwACyszJgb91yoAcfwYEwsASaoAVf8Acf0AOYtNKANLNwjRqBQAcf4BWccAGU0CY9j61kzSZw0AM3hrNwMBU7gAcfwqhvzm6erDOhJZRgkAJ2fQdQvPRBKuiQ9uSAT1yipuVggAI1kAQ5iLaQkAbPkCEzYAAP+NSQTPlw/hbA//5km4lxSWdgv++K/U5fq5ubVVVFDfWB0VAAAAYHRSTlP//////////////////27/Iv//////lAMEAf///////v8A//////7//5L///8Hb////1P//wO2/////yz//////////8///////////////////wv/Af////////////988r2VAAAK10lEQVR42r1aCVviTBIOAbkd1JnZ3W/2ICTpJCZgEoJyyM2ogFwiAyIe//9fbHUnIQfBmXHHrUcRQ/K+3XV1VTdUzieFwrn95rJYPAM5Pf3baaDAZfx5sXhZKJjPnNtvHKE8//04xzfcX56dXnzP/pZ8vzg9u7zH4zr/sZ8Aj/3y7CL7brk4u7RggggKP3JHxf8B3eIoHuV+FIII/p7LFb9n/4B8LxIwP0Ehd3SR/UNycZQr+AnOc5+yf1A+bQ1B2eM/y/5RObPnQH0MvsNAfYB+PFqiyPgv34MgCOaffZ9fkjlggvMf73BPIfCtx11/nJsE/8gV3wMv3DVUkEa5uY+iCNCY4K/790xggJTEZvQ4mmpoIAQzfL//CxMU3jGB7B2KvbDhlM5xuv6ooXowQxHAMcHFLxvUlhk6ZtlwmifC6VPUC2S4wATvcaGZRlEEnsHC88DQ3OdI1C/FWK9cEhz7doxrliKDp8f9MY2JtMa+aKPOf6YhIdtUkYHQomd5Sx1lnigdUFcKwlJZ8XwalBSoo3Mqd/+z4TdRjGKpl1e0aBIGNfRETUD1NYSM6WauoREjSZVGoBXuwchHPyNQE2xYb8WpcAjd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
-// @include      /^https:\/\/www\.skyscanner\.[a-z.]+\/transport\/(flights|fluge|vols|vuelos)\/.+/
+// @include      /^https:\/\/www\.skyscanner\.[a-z.]+\/(transport|trasporti|transporte)\/(flights|fluge|vols|vuelos|voli|passagens-aereas)\/.+/
 // @grant        GM_info
 // @grant        GM_getValue
 // @grant        GM_setValue
@@ -330,6 +330,126 @@
             localeLocale: "ロケール（例：ja-JP）",
             localeSaveError: "市場、通貨、記号、ロケールをすべて入力してください。",
         },
+        it: {
+            title: "Date di andata e ritorno più economiche",
+            settings: "Impostazioni",
+            searchRange: "Periodo di ricerca (mesi, max 12)",
+            targetStay: "Durata del soggiorno (settimane)",
+            flexibility: "Flessibilità (± %)",
+            outboundDays: "Giorni di andata",
+            returnDays: "Giorni di ritorno",
+            directOnly: "Solo voli diretti",
+            anyDay: "tutti",
+            checkingPrice: "Verifica dei prezzi …",
+            checkingMore: (n, max) => `Verifica di altre date … (${n} di max. ${max})`,
+            rangeHint: "Periodo lungo: richiede più tempo e Skyscanner potrebbe bloccare le richieste.",
+            startSearch: "Avvia la ricerca",
+            searchAgain: "Cerca di nuovo",
+            nightsRange: (min, max) => `(${min}-${max} notti)`,
+            nightsSuffix: (n) => `${n} notti`,
+            routeError: "Impossibile leggere la tratta dall'URL.",
+            loading: (i, total, min, max) => `Caricamento ${i}/${total} (${min}-${max} notti)`,
+            doneNoResults: (total) => `Fine: 0 risultati (${total} richieste)`,
+            gridFailures: "Alcune richieste del calendario non sono riuscite",
+            checkingPrices: (done, total) => `Verifica della categoria di prezzo e degli scali: ${done}/${total}`,
+            realPriceFailures: "Impossibile caricare alcuni prezzi reali",
+            reloadHint: "Skyscanner potrebbe bloccare le richieste: se riprovare non basta, ricarica la pagina.",
+            retryFailed: "Riprova quelle non riuscite",
+            closePanel: "Chiudi",
+            openPanel: "Apri la ricerca",
+            direct: "Diretto da",
+            oneStop: "1 scalo da",
+            twoOrMoreStops: "2+ scali da",
+            maxLayover: (h, m) => ` (scalo max. ${h}h ${m}m)`,
+            couldNotLoad: "Impossibile caricare",
+            noResults: "Nessun risultato nel periodo selezionato",
+            localeError: "Impossibile rilevare automaticamente mercato/valuta. Inseriscili manualmente:",
+            localeMarket: "Mercato (es. IT)",
+            localeCurrency: "Valuta (es. EUR)",
+            localeSymbol: "Simbolo (es. €)",
+            localeLocale: "Locale (es. it-IT)",
+            localeSaveError: "Compila mercato, valuta, simbolo e locale.",
+        },
+        pt: {
+            title: "Datas de ida e volta mais baratas",
+            settings: "Configurações",
+            searchRange: "Período de busca (meses, máx. 12)",
+            targetStay: "Duração da estadia (semanas)",
+            flexibility: "Flexibilidade (± %)",
+            outboundDays: "Dias de ida",
+            returnDays: "Dias de volta",
+            directOnly: "Somente voos diretos",
+            anyDay: "todos",
+            checkingPrice: "Verificando preços …",
+            checkingMore: (n, max) => `Verificando mais datas … (${n} de no máx. ${max})`,
+            rangeHint: "Período longo: demora mais e o Skyscanner pode bloquear as solicitações com mais facilidade.",
+            startSearch: "Iniciar busca",
+            searchAgain: "Buscar novamente",
+            nightsRange: (min, max) => `(${min}-${max} noites)`,
+            nightsSuffix: (n) => `${n} noites`,
+            routeError: "Não foi possível ler a rota a partir da URL.",
+            loading: (i, total, min, max) => `Carregando ${i}/${total} (${min}-${max} noites)`,
+            doneNoResults: (total) => `Concluído: 0 resultados (${total} solicitações)`,
+            gridFailures: "Algumas solicitações do calendário falharam",
+            checkingPrices: (done, total) => `Verificando categoria de preço e detalhes das escalas: ${done}/${total}`,
+            realPriceFailures: "Não foi possível carregar alguns preços reais",
+            reloadHint: "O Skyscanner pode estar bloqueando as solicitações – se tentar de novo não ajudar, recarregue a página.",
+            retryFailed: "Tentar novamente as que falharam",
+            closePanel: "Fechar",
+            openPanel: "Abrir busca",
+            direct: "Direto a partir de",
+            oneStop: "1 escala a partir de",
+            twoOrMoreStops: "2+ escalas a partir de",
+            maxLayover: (h, m) => ` (escala máx. ${h}h ${m}m)`,
+            couldNotLoad: "Não foi possível carregar",
+            noResults: "Nenhum resultado no período selecionado",
+            localeError: "Não foi possível detectar mercado/moeda automaticamente. Informe manualmente:",
+            localeMarket: "Mercado (ex.: BR)",
+            localeCurrency: "Moeda (ex.: BRL)",
+            localeSymbol: "Símbolo (ex.: R$)",
+            localeLocale: "Locale (ex.: pt-BR)",
+            localeSaveError: "Preencha mercado, moeda, símbolo e locale.",
+        },
+        hi: {
+            title: "सबसे सस्ती आने-जाने की तारीख़ें",
+            settings: "सेटिंग्स",
+            searchRange: "खोज अवधि (महीने, अधिकतम 12)",
+            targetStay: "ठहरने की अवधि (हफ़्ते)",
+            flexibility: "लचीलापन (± %)",
+            outboundDays: "जाने के दिन",
+            returnDays: "वापसी के दिन",
+            directOnly: "केवल सीधी उड़ानें",
+            anyDay: "कोई भी",
+            checkingPrice: "कीमतें जाँची जा रही हैं …",
+            checkingMore: (n, max) => `और तारीख़ें जाँची जा रही हैं … (अधिकतम ${max} में से ${n})`,
+            rangeHint: "लंबी अवधि: ज़्यादा समय लगता है और Skyscanner अनुरोध ब्लॉक कर सकता है।",
+            startSearch: "खोज शुरू करें",
+            searchAgain: "फिर से खोजें",
+            nightsRange: (min, max) => `(${min}-${max} रातें)`,
+            nightsSuffix: (n) => `${n} रातें`,
+            routeError: "URL से रूट नहीं पढ़ा जा सका।",
+            loading: (i, total, min, max) => `लोड हो रहा है ${i}/${total} (${min}-${max} रातें)`,
+            doneNoResults: (total) => `पूरा हुआ: 0 परिणाम (${total} अनुरोध)`,
+            gridFailures: "कुछ कैलेंडर अनुरोध विफल रहे",
+            checkingPrices: (done, total) => `कीमत श्रेणी और ठहराव का विवरण जाँचा जा रहा है: ${done}/${total}`,
+            realPriceFailures: "कुछ वास्तविक कीमतें लोड नहीं हो सकीं",
+            reloadHint: "Skyscanner अनुरोध ब्लॉक कर रहा हो सकता है – दोबारा कोशिश से काम न बने तो पेज रीलोड करें।",
+            retryFailed: "विफल अनुरोध दोबारा करें",
+            closePanel: "बंद करें",
+            openPanel: "खोज खोलें",
+            direct: "सीधी उड़ान, शुरुआती कीमत",
+            oneStop: "1 ठहराव, शुरुआती कीमत",
+            twoOrMoreStops: "2+ ठहराव, शुरुआती कीमत",
+            maxLayover: (h, m) => ` (अधिकतम ठहराव ${h}h ${m}m)`,
+            couldNotLoad: "लोड नहीं हो सका",
+            noResults: "चुनी गई अवधि में कोई परिणाम नहीं",
+            localeError: "मार्केट/मुद्रा अपने-आप नहीं पहचानी जा सकी। कृपया हाथ से भरें:",
+            localeMarket: "मार्केट (जैसे IN)",
+            localeCurrency: "मुद्रा (जैसे INR)",
+            localeSymbol: "चिह्न (जैसे ₹)",
+            localeLocale: "Locale (जैसे hi-IN)",
+            localeSaveError: "कृपया मार्केट, मुद्रा, चिह्न और locale भरें।",
+        },
     };
 
     // The UI's display language is a simple choice among the STRINGS keys, independent of LOCALE
@@ -357,15 +477,27 @@
     // for a results page with dates already appended to the path (.../origin/destination/date/date/).
     // The hidden scrape iframe (see scrapeInTab) deliberately loads that dated results URL, so
     // @include itself has to stay broad enough to match it - this check gates the visible panel instead.
+    // The word for "flights" in the URL path depends on the site language (the first path segment
+    // is localized too, e.g. /trasporti/voli/ on skyscanner.it, /transporte/passagens-aereas/ on
+    // skyscanner.com.br). Keep in sync with @include.
+    const FLIGHTS_SEGMENTS = ["flights", "fluge", "vols", "vuelos", "voli", "passagens-aereas"];
+
     function isSearchPage() {
         const parts = location.pathname.split("/").filter(Boolean);
-        const idx = parts.findIndex((p) => p === "flights" || p === "fluge" || p === "vols" || p === "vuelos");
+        const idx = parts.findIndex((p) => FLIGHTS_SEGMENTS.includes(p));
         return idx !== -1 && parts.length === idx + 3;
+    }
+
+    // "/transport/flights" or the localized variant of the current page, e.g. "/trasporti/voli"
+    function flightsBasePath() {
+        const parts = location.pathname.split("/").filter(Boolean);
+        const idx = parts.findIndex((p) => FLIGHTS_SEGMENTS.includes(p));
+        return idx === -1 ? "/transport/flights" : "/" + parts.slice(0, idx + 1).join("/");
     }
 
     function parseRoute() {
         const parts = location.pathname.split("/").filter(Boolean);
-        const idx = parts.findIndex((p) => p === "flights" || p === "fluge" || p === "vols" || p === "vuelos");
+        const idx = parts.findIndex((p) => FLIGHTS_SEGMENTS.includes(p));
         return { origin: parts[idx + 1]?.toUpperCase(), destination: parts[idx + 2]?.toUpperCase() };
     }
 
@@ -524,7 +656,7 @@
     }
     function skyscannerLink(origin, destination, outDate, inDate) {
         const yymmdd = (d) => fmtDate(d).slice(2).replace(/-/g, "");
-        return `${location.origin}/transport/flights/${origin.toLowerCase()}/${destination.toLowerCase()}/${yymmdd(outDate)}/${yymmdd(inDate)}/`;
+        return `${location.origin}${flightsBasePath()}/${origin.toLowerCase()}/${destination.toLowerCase()}/${yymmdd(outDate)}/${yymmdd(inDate)}/`;
     }
 
     // Reads the symbol and its position (prefix/suffix) straight from one of Skyscanner's own

@@ -70,8 +70,10 @@ const guard = `if (new RegExp(${JSON.stringify(regexSource)}).test(location.href
 const contentJs = shim + "\n" + guard + src + "\n}\n";
 
 // TODO: check/extend the Skyscanner domains (match patterns don't allow a wildcard TLD)
-const tlds = ["com", "net", "de", "fr", "es", "co.uk", "it", "nl", "at", "ch"];
-const matches = tlds.map((t) => `https://www.skyscanner.${t}/transport/*`);
+const tlds = ["com", "net", "de", "fr", "es", "co.uk", "it", "nl", "at", "ch", "com.br"];
+// The first path segment is localized too: /trasporti/voli/ (Italian), /transporte/passagens-aereas/ (Brazil)
+const paths = ["transport", "trasporti", "transporte"];
+const matches = tlds.flatMap((t) => paths.map((p) => `https://www.skyscanner.${t}/${p}/*`));
 
 const manifest = {
   manifest_version: 3,

@@ -1,0 +1,10 @@
+{
+  "extName": {
+    "message": "लचीली तारीख़ों के साथ सबसे सस्ती आना-जाना उड़ानें",
+    "description": "Extension name"
+  },
+  "extDescription": {
+    "message": "Skyscanner पर तारीख़ों के संयोजन खंगालकर सबसे सस्ती आना-जाना उड़ान खोजता है और असली कीमतें व ठहराव जाँचता है।",
+    "description": "Extension description (max. 132 characters)"
+  }
+}

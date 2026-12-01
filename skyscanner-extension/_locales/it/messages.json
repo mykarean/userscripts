@@ -1,0 +1,10 @@
+{
+  "extName": {
+    "message": "Andata e ritorno più economici con date flessibili",
+    "description": "Extension name"
+  },
+  "extDescription": {
+    "message": "Analizza su Skyscanner le combinazioni di date per trovare l'andata e ritorno più economico e verifica prezzi e scali reali.",
+    "description": "Extension description (max. 132 characters)"
+  }
+}
