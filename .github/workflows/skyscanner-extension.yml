@@ -12,6 +12,9 @@ name: skyscanner-extension
 # Needs the secrets CWS_CLIENT_ID, CWS_CLIENT_SECRET, CWS_REFRESH_TOKEN and the repository variable
 # CWS_PUBLISHER_ID (dashboard: Publisher > Settings); without them it only builds the artifacts.
 # Manual runs: workflow_dispatch. Status: cws-status.yml. Manual submission: cws-publish.yml.
+#
+# Firefox: the firefox job adds every new version to addons.mozilla.org (secrets AMO_JWT_ISSUER and
+# AMO_JWT_SECRET).
 
 on:
   workflow_dispatch:
@@ -170,3 +173,59 @@ jobs:
         run: |
           git tag "cws-v${{ steps.cws.outputs.version }}"
           git push origin "cws-v${{ steps.cws.outputs.version }}"
+
+  # --- addons.mozilla.org (Firefox): independent of the Chrome steps above ---
+  # Every new @version is added as a listed version (with the source archive). The amo-v<version> tag marks
+  # a version as submitted. Needs the secrets AMO_JWT_ISSUER and AMO_JWT_SECRET (https://addons.mozilla.org/
+  # developers/addon/api/key/); without them the job does nothing. A version that was uploaded by hand is
+  # recognised (the script finds it on AMO) and only gets the tag.
+  firefox:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # for the amo-v<version> tag
+    env:
+      AMO_ADDON_ID: cheapest-flights-roundtrips@mykarean.github.io # public, not a secret
+      HAS_AMO: ${{ secrets.AMO_JWT_ISSUER != '' && secrets.AMO_JWT_SECRET != '' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Build extension
+        run: node extensions/skyscanner/build.js
+
+      - name: Decide whether to submit to AMO
+        id: amo
+        run: |
+          VERSION=$(jq -r .version dist-firefox/manifest.json)
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          if [ "$HAS_AMO" != "true" ]; then
+            echo "submit=false" >> "$GITHUB_OUTPUT"
+            echo "AMO credentials/add-on id missing -> nothing to do"
+          elif git ls-remote --exit-code --tags origin "refs/tags/amo-v$VERSION" >/dev/null 2>&1; then
+            echo "submit=false" >> "$GITHUB_OUTPUT"
+            echo "Version $VERSION was already submitted to AMO -> nothing to do"
+          else
+            echo "submit=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Zip the Firefox package and the source code
+        if: steps.amo.outputs.submit == 'true'
+        run: |
+          (cd dist-firefox && zip -r ../firefox.zip .)
+          git archive --format=zip -o source.zip HEAD Skyscanner.js extensions/skyscanner
+
+      - name: Submit to addons.mozilla.org
+        if: steps.amo.outputs.submit == 'true'
+        env:
+          AMO_JWT_ISSUER: ${{ secrets.AMO_JWT_ISSUER }}
+          AMO_JWT_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+        run: node extensions/amo-upload.js --addon "$AMO_ADDON_ID" --xpi firefox.zip --source source.zip --version "${{ steps.amo.outputs.version }}"
+
+      - name: Mark version
+        if: steps.amo.outputs.submit == 'true'
+        run: |
+          git tag "amo-v${{ steps.amo.outputs.version }}"
+          git push origin "amo-v${{ steps.amo.outputs.version }}"

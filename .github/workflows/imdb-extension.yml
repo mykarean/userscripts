@@ -16,6 +16,9 @@ name: imdb-extension
 # CWS_IMDB_EXTENSION_ID (the item id of this extension; it exists only after the first upload of
 # the draft in the dashboard). Without them it only builds the artifacts.
 # Manual runs: workflow_dispatch. Status / manual submission: cws-status.yml / cws-publish.yml.
+#
+# Firefox: the firefox job adds every new version to addons.mozilla.org (secrets AMO_JWT_ISSUER and
+# AMO_JWT_SECRET, variable AMO_IMDB_ADDON_ID; the add-on itself has to be created by hand once).
 
 on:
   workflow_dispatch:
@@ -174,3 +177,59 @@ jobs:
         run: |
           git tag "cws-imdb-v${{ steps.cws.outputs.version }}"
           git push origin "cws-imdb-v${{ steps.cws.outputs.version }}"
+
+  # --- addons.mozilla.org (Firefox): independent of the Chrome steps above ---
+  # Every new @version is added as a listed version (with the source archive). The amo-v<version> tag marks
+  # a version as submitted. Needs the secrets AMO_JWT_ISSUER and AMO_JWT_SECRET (https://addons.mozilla.org/
+  # developers/addon/api/key/); without them the job does nothing. A version that was uploaded by hand is
+  # recognised (the script finds it on AMO) and only gets the tag.
+  firefox:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # for the amo-v<version> tag
+    env:
+      AMO_ADDON_ID: ${{ vars.AMO_IMDB_ADDON_ID }} # public, not a secret
+      HAS_AMO: ${{ secrets.AMO_JWT_ISSUER != '' && secrets.AMO_JWT_SECRET != '' && vars.AMO_IMDB_ADDON_ID != '' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Build extension
+        run: node extensions/imdb/build.js
+
+      - name: Decide whether to submit to AMO
+        id: amo
+        run: |
+          VERSION=$(jq -r .version dist-imdb-firefox/manifest.json)
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          if [ "$HAS_AMO" != "true" ]; then
+            echo "submit=false" >> "$GITHUB_OUTPUT"
+            echo "AMO credentials/add-on id missing -> nothing to do"
+          elif git ls-remote --exit-code --tags origin "refs/tags/amo-imdb-v$VERSION" >/dev/null 2>&1; then
+            echo "submit=false" >> "$GITHUB_OUTPUT"
+            echo "Version $VERSION was already submitted to AMO -> nothing to do"
+          else
+            echo "submit=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Zip the Firefox package and the source code
+        if: steps.amo.outputs.submit == 'true'
+        run: |
+          (cd dist-imdb-firefox && zip -r ../firefox.zip .)
+          git archive --format=zip -o source.zip HEAD IMDb.js extensions/imdb
+
+      - name: Submit to addons.mozilla.org
+        if: steps.amo.outputs.submit == 'true'
+        env:
+          AMO_JWT_ISSUER: ${{ secrets.AMO_JWT_ISSUER }}
+          AMO_JWT_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+        run: node extensions/amo-upload.js --addon "$AMO_ADDON_ID" --xpi firefox.zip --source source.zip --version "${{ steps.amo.outputs.version }}"
+
+      - name: Mark version
+        if: steps.amo.outputs.submit == 'true'
+        run: |
+          git tag "amo-imdb-v${{ steps.amo.outputs.version }}"
+          git push origin "amo-imdb-v${{ steps.amo.outputs.version }}"
