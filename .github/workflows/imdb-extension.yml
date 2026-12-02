@@ -25,7 +25,7 @@ on:
     branches: [main]
     paths:
       - "IMDb.js"
-      - "imdb-extension/**"
+      - "extensions/imdb/**"
       - ".github/workflows/imdb-extension.yml"
 
 # Only one run at a time, so two quick pushes can't both pass the "already submitted" check and
@@ -50,11 +50,11 @@ jobs:
         with:
           node-version: 22
 
-      # The build logic lives in imdb-extension/build.js (the same command can be run locally).
+      # The build logic lives in extensions/imdb/build.js (the same command can be run locally).
       # It reads IMDb.js straight from the checkout instead of curl from
       # raw.githubusercontent.com (which can still serve the old, cached version after a push).
       - name: Build extension
-        run: node imdb-extension/build.js
+        run: node extensions/imdb/build.js
 
       # Upload the folder directly: GitHub zips it itself, and unpacked manifest.json sits in the
       # root -> "Load unpacked" in Chrome works right away. (Not for the scheduled retries.)

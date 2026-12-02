@@ -31,7 +31,7 @@ The Firefox package has the same files plus Firefox-specific manifest keys
 Requires Node.js (any current version, no npm packages). From the repository root:
 
 ```
-node imdb-extension/build.js
+node extensions/imdb/build.js
 ```
 
 Output: `dist-imdb/` (Chrome/Edge) and `dist-imdb-firefox/` (Firefox). The GitHub Actions workflow
@@ -45,7 +45,7 @@ The icon is drawn by [`make-icons.py`](make-icons.py) (Python 3 + Pillow); `icon
 
 ```
 pip install pillow
-python imdb-extension/make-icons.py
+python extensions/imdb/make-icons.py
 ```
 
 How the star is built (all parameters are constants at the top of the script):
@@ -69,7 +69,7 @@ How the star is built (all parameters are constants at the top of the script):
    sub-pixels per output pixel and gives clean, soft edges (drawing at only 2x showed visible
    stair steps).
 
-Useful variations: `python imdb-extension/make-icons.py --out some/folder` writes to another
+Useful variations: `python extensions/imdb/make-icons.py --out some/folder` writes to another
 folder instead of overwriting the files.
 
 ## Publishing (Chrome Web Store)
@@ -77,7 +77,7 @@ folder instead of overwriting the files.
 The workflow uploads and submits every new `@version` automatically, once the following exists:
 
 1. The store item has been created by hand once (upload `dist-imdb` zipped in the dashboard, fill
-   in the listing, privacy policy URL: `docs/imdb-extension/privacy.html` on GitHub Pages).
+   in the listing, privacy policy URL: `https://mykarean.github.io/userscripts/imdb-extension/privacy.html`, published from `extensions/imdb/privacy.html` by the `pages` workflow).
 2. Repository variable `CWS_IMDB_EXTENSION_ID` = the item id from the dashboard. The secrets
    `CWS_CLIENT_ID`, `CWS_CLIENT_SECRET`, `CWS_REFRESH_TOKEN` and the variable `CWS_PUBLISHER_ID` are
    shared with the Skyscanner extension.

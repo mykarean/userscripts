@@ -1,0 +1,49 @@
+name: pages
+
+# Publishes the privacy policy pages of the extensions on GitHub Pages.
+# The store listings link to https://mykarean.github.io/userscripts/<name>-extension/privacy.html, so
+# the published paths stay the same although the files live in extensions/<name>/privacy.html.
+# Needs the repository setting Pages > Source = "GitHub Actions".
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "extensions/*/privacy.html"
+      - ".github/workflows/pages.yml"
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Assemble the site
+        run: |
+          set -euo pipefail
+          for name in skyscanner imdb; do
+            mkdir -p "_site/$name-extension"
+            cp "extensions/$name/privacy.html" "_site/$name-extension/privacy.html"
+          done
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,7 +1,7 @@
 """Draws the extension icon (a five-coloured star) and writes icon-source.png and icons/icon*.png.
 
-    python imdb-extension/make-icons.py            # overwrite the files in this folder
-    python imdb-extension/make-icons.py --out DIR  # write DIR/icon-source.png and DIR/icons/ instead
+    python extensions/imdb/make-icons.py            # overwrite the files in this folder
+    python extensions/imdb/make-icons.py --out DIR  # write DIR/icon-source.png and DIR/icons/ instead
 
 Needs Python 3 and Pillow (pip install pillow). The icon is drawn mathematically, so the sizes
 are sharp at every resolution. How the star is constructed (see "Icon" in README.md):

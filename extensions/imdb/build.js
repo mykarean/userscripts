@@ -1,6 +1,6 @@
 // Builds the browser extension packages from the userscript IMDb.js.
 //
-//   node imdb-extension/build.js
+//   node extensions/imdb/build.js
 //
 // Needs only Node.js (no npm packages). Run it from the repository root. It writes
 //   dist-imdb/          Chrome / Edge package (Manifest V3)
@@ -9,13 +9,13 @@
 // content.js is the unmodified userscript. gm-shim.js (loaded before it) provides the GM_*
 // functions it calls and background.js executes its cross-origin requests (GM_xmlhttpRequest).
 // manifest.json is generated from the userscript header: @version, @match (content script)
-// and @connect (host permissions). Icons and translations come from imdb-extension/icons and
+// and @connect (host permissions). Icons and translations come from extensions/imdb/icons and
 // /_locales.
 
 const fs = require("fs");
 const path = require("path");
 
-const root = path.join(__dirname, "..");
+const root = path.join(__dirname, "..", "..");
 const src = fs.readFileSync(path.join(root, "IMDb.js"), "utf8");
 
 // --- Read the metadata header ---
@@ -44,7 +44,7 @@ const icons = { 16: "icons/icon16.png", 32: "icons/icon32.png", 48: "icons/icon4
 
 const manifest = {
   manifest_version: 3,
-  // Texts live in imdb-extension/_locales/<lang>/messages.json
+  // Texts live in extensions/imdb/_locales/<lang>/messages.json
   default_locale: "en",
   name: "__MSG_extName__",
   description: "__MSG_extDescription__",

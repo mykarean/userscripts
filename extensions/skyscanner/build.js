@@ -1,6 +1,6 @@
 // Builds the browser extension packages from the userscript Skyscanner.js.
 //
-//   node skyscanner-extension/build.js
+//   node extensions/skyscanner/build.js
 //
 // Needs only Node.js (no npm packages). Run it from the repository root. It writes
 //   dist/          Chrome / Edge package (Manifest V3)
@@ -11,12 +11,12 @@
 //      localStorage, plus GM_info with the @icon), and
 //   2. a guard that runs the script only on URLs matching the userscript's @include regex.
 // manifest.json is generated from the userscript header (@version) and a fixed list of domains.
-// Icons and translations are copied from skyscanner-extension/icons and /_locales.
+// Icons and translations are copied from extensions/skyscanner/icons and /_locales.
 
 const fs = require("fs");
 const path = require("path");
 
-const root = path.join(__dirname, "..");
+const root = path.join(__dirname, "..", "..");
 const src = fs.readFileSync(path.join(root, "Skyscanner.js"), "utf8");
 
 // --- Read the metadata header ---
@@ -77,7 +77,7 @@ const matches = tlds.flatMap((t) => paths.map((p) => `https://www.skyscanner.${t
 
 const manifest = {
   manifest_version: 3,
-  // Texts live in skyscanner-extension/_locales/<lang>/messages.json
+  // Texts live in extensions/skyscanner/_locales/<lang>/messages.json
   default_locale: "en",
   name: "__MSG_extName__",
   description: "__MSG_extDescription__",

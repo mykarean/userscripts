@@ -21,7 +21,7 @@ keys (`browser_specific_settings`, `host_permissions`).
 Requires Node.js (any current version, no npm packages). From the repository root:
 
 ```
-node skyscanner-extension/build.js
+node extensions/skyscanner/build.js
 ```
 
 Output: `dist/` (Chrome/Edge) and `dist-firefox/` (Firefox). The GitHub Actions workflow
