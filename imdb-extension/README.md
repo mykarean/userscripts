@@ -38,6 +38,40 @@ Output: `dist-imdb/` (Chrome/Edge) and `dist-imdb-firefox/` (Firefox). The GitHu
 `.github/workflows/imdb-extension.yml` runs exactly this command. Load `dist-imdb/` via
 `chrome://extensions` -> Developer mode -> "Load unpacked" to test.
 
+## Icon
+
+The icon is drawn by [`make-icons.py`](make-icons.py) (Python 3 + Pillow); `icon-source.png` and
+`icons/icon<size>.png` are its output. To redraw them, from the repository root:
+
+```
+pip install pillow
+python imdb-extension/make-icons.py
+```
+
+How the star is built (all parameters are constants at the top of the script):
+
+1. **Tips:** five points every 72 degrees at `TIP_RADIUS` from the centre.
+2. **Long lines:** each of the five pentagram lines (tip to the tip two further on) is drawn as
+   *one* quadratic Bezier arc, bent away from the centre by `BEND` (fraction of the line's
+   length; 0 = straight). The flank of a tip, the edge of the white centre and the flank of the
+   next tip are three parts of the same arc, so the edge flows from tip to tip without a kink.
+   A larger `BEND` also makes the star fatter, because the armpits move outwards.
+3. **Armpits:** the inner corners are where two arcs cross. They stay sharp.
+4. **Tips rounded:** only the five tips are rounded (an "opening": erode, then dilate, by
+   `TIP_ROUNDING`), and the result is clipped with the exact outline again. This leaves the
+   armpits exactly where the arcs cross, so the white centre ends precisely in them.
+5. **Colours:** one wedge per tip from the centre (the wedge borders run through the armpits),
+   then the white centre on top, then everything is cut out with the mask from step 4. The first
+   colour in `TIP_COLOURS` is the top tip.
+6. **Background:** a dark squircle (`SQUIRCLE_EXPONENT`: 2 = circle, higher = squarer).
+7. **Antialiasing:** Pillow draws hard-edged shapes, so everything is drawn on a fixed
+   4096 px canvas and scaled down with a box filter to every target size. That averages many
+   sub-pixels per output pixel and gives clean, soft edges (drawing at only 2x showed visible
+   stair steps).
+
+Useful variations: `python imdb-extension/make-icons.py --out some/folder` writes to another
+folder instead of overwriting the files.
+
 ## Publishing (Chrome Web Store)
 
 The workflow uploads and submits every new `@version` automatically, once the following exists:
