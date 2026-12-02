@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Cheapest Flights for Flexible-Date Round-Trips
 // @description  Finds the cheapest combination of outbound and return dates using flexible travel dates. Set the trip length and how far ahead to search – the script checks all matching date combinations and compares real prices and layovers, so you don't have to click through them one by one. To start, search a route on Skyscanner and choose "Flexible Dates" under travel dates. Unofficial; automated requests may violate Skyscanner's terms – use at your own risk.
-// @version      20261201
+// @version      20261202
 // @author       mykarean
 // @icon         data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAMAAADVRocKAAABIFBMVEXe4ddkY1+iYgjz55yny/hfpPydnZhOJBT34GtmVx8oHxn84ijcqx6pLQ8Ab/ykjSsAbe+Xjl/VWRCJvPzfs0kUhP4Ab/sAqv8Af78A//+DfWg5PUe+wb3HrZM/REwAcf38yBcAAAD7/Pr90hv7tw8FAgQAbPn8lQv7pQ0Acf30igwqGALmdRAAff8AcfwACyszJgb91yoAcfwYEwsASaoAVf8Acf0AOYtNKANLNwjRqBQAcf4BWccAGU0CY9j61kzSZw0AM3hrNwMBU7gAcfwqhvzm6erDOhJZRgkAJ2fQdQvPRBKuiQ9uSAT1yipuVggAI1kAQ5iLaQkAbPkCEzYAAP+NSQTPlw/hbA//5km4lxSWdgv++K/U5fq5ubVVVFDfWB0VAAAAYHRSTlP//////////////////27/Iv//////lAMEAf///////v8A//////7//5L///8Hb////1P//wO2/////yz//////////8///////////////////wv/Af////////////988r2VAAAK10lEQVR42r1aCVviTBIOAbkd1JnZ3W/2ICTpJCZgEoJyyM2ogFwiAyIe//9fbHUnIQfBmXHHrUcRQ/K+3XV1VTdUzieFwrn95rJYPAM5Pf3baaDAZfx5sXhZKJjPnNtvHKE8//04xzfcX56dXnzP/pZ8vzg9u7zH4zr/sZ8Aj/3y7CL7brk4u7RggggKP3JHxf8B3eIoHuV+FIII/p7LFb9n/4B8LxIwP0Ehd3SR/UNycZQr+AnOc5+yf1A+bQ1B2eM/y/5RObPnQH0MvsNAfYB+PFqiyPgv34MgCOaffZ9fkjlggvMf73BPIfCtx11/nJsE/8gV3wMv3DVUkEa5uY+iCNCY4K/790xggJTEZvQ4mmpoIAQzfL//CxMU3jGB7B2KvbDhlM5xuv6ooXowQxHAMcHFLxvUlhk6ZtlwmifC6VPUC2S4wATvcaGZRlEEnsHC88DQ3OdI1C/FWK9cEhz7doxrliKDp8f9MY2JtMa+aKPOf6YhIdtUkYHQomd5Sx1lnigdUFcKwlJZ8XwalBSoo3Mqd/+z4TdRjGKpl1e0aBIGNfRETUD1NYSM6WauoREjSZVGoBXuwchHPyNQE2xYb8WpcAjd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
 // @include      /^https:\/\/www\.skyscanner\.[a-z.]+\/(transport|trasporti|transporte)\/(flights|fluge|vols|vuelos|voli|passagens-aereas)\/.+/
@@ -143,6 +143,7 @@
             checkingPrice: "Preise werden geprüft …",
             checkingMore: (n, max) => `Prüfe weitere Termine … (${n} von max. ${max})`,
             rangeHint: "Großer Zeitraum: dauert länger, Skyscanner blockiert eher.",
+            durationNote: "Die Suche kann mehrere Minuten dauern – je nach Suchzeitraum, Anzahl passender Termine und Antwortzeit von Skyscanner. Bitte diesen Tab geöffnet lassen.",
             startSearch: "Suche starten",
             searchAgain: "Erneut suchen",
             nightsRange: (min, max) => `(${min}-${max} Nächte)`,
@@ -155,6 +156,8 @@
             realPriceFailures: "Einige echte Preise konnten nicht geladen werden",
             reloadHint: "Skyscanner blockiert evtl. Anfragen – hilft ein erneuter Versuch nicht, Seite neu laden.",
             retryFailed: "Fehlgeschlagene erneut laden",
+            stopSearch: "Suche stoppen",
+            stopped: "Suche gestoppt – bisherige Ergebnisse werden angezeigt.",
             closePanel: "Schließen",
             openPanel: "Suche öffnen",
             direct: "Direkt ab",
@@ -183,6 +186,7 @@
             checkingPrice: "Checking prices …",
             checkingMore: (n, max) => `Checking more dates … (${n} of max. ${max})`,
             rangeHint: "Long range: takes longer, and Skyscanner is more likely to block requests.",
+            durationNote: "The search can take several minutes, depending on the search range, the number of matching dates and how fast Skyscanner responds. Please keep this tab open.",
             startSearch: "Start search",
             searchAgain: "Search again",
             nightsRange: (min, max) => `(${min}-${max} nights)`,
@@ -195,6 +199,8 @@
             realPriceFailures: "Some real prices could not be loaded",
             reloadHint: "Skyscanner may be blocking requests – if retrying doesn't help, reload the page.",
             retryFailed: "Retry failed",
+            stopSearch: "Stop search",
+            stopped: "Search stopped – showing the results found so far.",
             closePanel: "Close",
             openPanel: "Open search",
             direct: "Direct from",
@@ -223,6 +229,7 @@
             checkingPrice: "Comprobando los precios …",
             checkingMore: (n, max) => `Comprobando más fechas … (${n} de máx. ${max})`,
             rangeHint: "Rango amplio: tarda más y Skyscanner puede bloquear las solicitudes con más facilidad.",
+            durationNote: "La búsqueda puede tardar varios minutos, según el período de búsqueda, el número de fechas que coinciden y la rapidez de respuesta de Skyscanner. Mantén esta pestaña abierta.",
             startSearch: "Iniciar búsqueda",
             searchAgain: "Buscar de nuevo",
             nightsRange: (min, max) => `(${min}-${max} noches)`,
@@ -235,6 +242,8 @@
             realPriceFailures: "Algunos precios reales no se pudieron cargar",
             reloadHint: "Skyscanner podría estar bloqueando las solicitudes: si reintentar no ayuda, recarga la página.",
             retryFailed: "Reintentar los fallidos",
+            stopSearch: "Detener búsqueda",
+            stopped: "Búsqueda detenida: se muestran los resultados encontrados hasta ahora.",
             closePanel: "Cerrar",
             openPanel: "Abrir la búsqueda",
             direct: "Directo desde",
@@ -263,6 +272,7 @@
             checkingPrice: "Vérification des prix …",
             checkingMore: (n, max) => `Vérification d'autres dates … (${n} sur max. ${max})`,
             rangeHint: "Longue période : c'est plus long, et Skyscanner risque davantage de bloquer les requêtes.",
+            durationNote: "La recherche peut prendre plusieurs minutes, selon la période de recherche, le nombre de dates correspondantes et la rapidité de réponse de Skyscanner. Gardez cet onglet ouvert.",
             startSearch: "Lancer la recherche",
             searchAgain: "Relancer la recherche",
             nightsRange: (min, max) => `(${min}-${max} nuits)`,
@@ -275,6 +285,8 @@
             realPriceFailures: "Certains prix réels n'ont pas pu être chargés",
             reloadHint: "Skyscanner bloque peut-être les requêtes : si réessayer ne suffit pas, rechargez la page.",
             retryFailed: "Réessayer les échecs",
+            stopSearch: "Arrêter la recherche",
+            stopped: "Recherche arrêtée – résultats trouvés jusqu'ici.",
             closePanel: "Fermer",
             openPanel: "Ouvrir la recherche",
             direct: "Direct à partir de",
@@ -303,6 +315,7 @@
             checkingPrice: "価格を確認中…",
             checkingMore: (n, max) => `他の日程を確認中… (${n}/最大${max}件)`,
             rangeHint: "期間が長いと時間がかかり、Skyscannerにブロックされやすくなります。",
+            durationNote: "検索には数分かかることがあります（検索期間、条件に合う日程の数、Skyscannerの応答速度によります）。このタブを開いたままにしてください。",
             startSearch: "検索開始",
             searchAgain: "再検索",
             nightsRange: (min, max) => `(${min}〜${max}泊)`,
@@ -315,6 +328,8 @@
             realPriceFailures: "一部の実際の料金を読み込めませんでした",
             reloadHint: "Skyscannerがリクエストをブロックしている可能性があります。再試行で改善しない場合は、ページを再読み込みしてください。",
             retryFailed: "失敗分を再試行",
+            stopSearch: "検索を停止",
+            stopped: "検索を停止しました。ここまでに見つかった結果を表示しています。",
             closePanel: "閉じる",
             openPanel: "検索を開く",
             direct: "直行",
@@ -343,6 +358,7 @@
             checkingPrice: "Verifica dei prezzi …",
             checkingMore: (n, max) => `Verifica di altre date … (${n} di max. ${max})`,
             rangeHint: "Periodo lungo: richiede più tempo e Skyscanner potrebbe bloccare le richieste.",
+            durationNote: "La ricerca può richiedere diversi minuti, a seconda del periodo di ricerca, del numero di date corrispondenti e della velocità di risposta di Skyscanner. Tieni aperta questa scheda.",
             startSearch: "Avvia la ricerca",
             searchAgain: "Cerca di nuovo",
             nightsRange: (min, max) => `(${min}-${max} notti)`,
@@ -355,6 +371,8 @@
             realPriceFailures: "Impossibile caricare alcuni prezzi reali",
             reloadHint: "Skyscanner potrebbe bloccare le richieste: se riprovare non basta, ricarica la pagina.",
             retryFailed: "Riprova quelle non riuscite",
+            stopSearch: "Interrompi ricerca",
+            stopped: "Ricerca interrotta: vengono mostrati i risultati trovati finora.",
             closePanel: "Chiudi",
             openPanel: "Apri la ricerca",
             direct: "Diretto da",
@@ -383,6 +401,7 @@
             checkingPrice: "Verificando preços …",
             checkingMore: (n, max) => `Verificando mais datas … (${n} de no máx. ${max})`,
             rangeHint: "Período longo: demora mais e o Skyscanner pode bloquear as solicitações com mais facilidade.",
+            durationNote: "A busca pode levar vários minutos, dependendo do período de busca, do número de datas correspondentes e da rapidez de resposta do Skyscanner. Mantenha esta aba aberta.",
             startSearch: "Iniciar busca",
             searchAgain: "Buscar novamente",
             nightsRange: (min, max) => `(${min}-${max} noites)`,
@@ -395,6 +414,8 @@
             realPriceFailures: "Não foi possível carregar alguns preços reais",
             reloadHint: "O Skyscanner pode estar bloqueando as solicitações – se tentar de novo não ajudar, recarregue a página.",
             retryFailed: "Tentar novamente as que falharam",
+            stopSearch: "Parar busca",
+            stopped: "Busca interrompida – mostrando os resultados encontrados até agora.",
             closePanel: "Fechar",
             openPanel: "Abrir busca",
             direct: "Direto a partir de",
@@ -423,6 +444,7 @@
             checkingPrice: "कीमतें जाँची जा रही हैं …",
             checkingMore: (n, max) => `और तारीख़ें जाँची जा रही हैं … (अधिकतम ${max} में से ${n})`,
             rangeHint: "लंबी अवधि: ज़्यादा समय लगता है और Skyscanner अनुरोध ब्लॉक कर सकता है।",
+            durationNote: "खोज में कई मिनट लग सकते हैं – यह खोज अवधि, मेल खाने वाली तारीख़ों की संख्या और Skyscanner के जवाब की गति पर निर्भर करता है। कृपया इस टैब को खुला रखें।",
             startSearch: "खोज शुरू करें",
             searchAgain: "फिर से खोजें",
             nightsRange: (min, max) => `(${min}-${max} रातें)`,
@@ -435,6 +457,8 @@
             realPriceFailures: "कुछ वास्तविक कीमतें लोड नहीं हो सकीं",
             reloadHint: "Skyscanner अनुरोध ब्लॉक कर रहा हो सकता है – दोबारा कोशिश से काम न बने तो पेज रीलोड करें।",
             retryFailed: "विफल अनुरोध दोबारा करें",
+            stopSearch: "खोज रोकें",
+            stopped: "खोज रोक दी गई – अब तक मिले परिणाम दिखाए जा रहे हैं।",
             closePanel: "बंद करें",
             openPanel: "खोज खोलें",
             direct: "सीधी उड़ान, शुरुआती कीमत",
@@ -544,17 +568,18 @@
     // ============================================================
 
     const CACHE_TTL_MS = 20 * 60 * 1000;
+    const PRICE_CACHE_TTL_MS = 15 * 60 * 1000; // real prices change faster than the calendar
 
     function cacheKey(origin, destination, outYM, inYM) {
         return `sky-grid-${LOCALE.market}-${LOCALE.currency}-${LOCALE.locale}-${origin}-${destination}-${ymKey(outYM)}-${ymKey(inYM)}`;
     }
 
-    function readCache(key) {
+    function readCache(key, ttlMs = CACHE_TTL_MS) {
         try {
             const raw = sessionStorage.getItem(key);
             if (!raw) return null;
             const { fetchedAt, data } = JSON.parse(raw);
-            if (Date.now() - fetchedAt > CACHE_TTL_MS) return null;
+            if (Date.now() - fetchedAt > ttlMs) return null;
             return data;
         } catch {
             return null;
@@ -581,6 +606,71 @@
         return { data, fromCache: false };
     }
 
+    // Real prices of one date pair (hidden-iframe scrape), kept for a while so that searching again,
+    // reloading or switching "Direct flights only" does not repeat the lookups. Failures are not cached.
+    async function scrapeCached(url) {
+        const key = `sky-price-${LOCALE.market}-${LOCALE.currency}-${LOCALE.locale}-${url}`;
+        const cached = readCache(key, PRICE_CACHE_TTL_MS);
+        if (cached) return cached;
+        const epoch = stopEpoch;
+        await acquireScrapeSlot();
+        let payload;
+        try {
+            if (epoch !== stopEpoch) return undefined; // stopped while waiting for a slot: do not start it
+            payload = await scrapeInTab(url);
+        } finally {
+            releaseScrapeSlot();
+        }
+        if (payload?.stopPrices) writeCache(key, payload);
+        return payload;
+    }
+
+    // At most SCRAPE_PARALLEL hidden iframes at a time: too many at once makes Skyscanner answer slowly or not at all.
+    let activeScrapes = 0;
+    const scrapeQueue = [];
+    function acquireScrapeSlot() {
+        return new Promise((resolve) => {
+            const start = () => {
+                activeScrapes++;
+                resolve();
+            };
+            if (activeScrapes < SCRAPE_PARALLEL) start();
+            else scrapeQueue.push(start);
+        });
+    }
+    function releaseScrapeSlot() {
+        activeScrapes--;
+        scrapeQueue.shift()?.();
+    }
+
+    // A lookup that fails (timeout, throttling) is repeated once automatically, one at a time and after a
+    // short pause, because failures usually come from too many lookups at once. When even such a repeat
+    // fails, further repeats are skipped (Skyscanner is probably blocking), so waiting stays bounded.
+    const AUTO_RETRY_PAUSE_MS = 5000;
+    let autoRetryChain = Promise.resolve();
+    let autoRetryGaveUp = false;
+    let stopEpoch = 0; // raised by "Stop" and by every new search: queued repeats of older work are dropped
+
+    async function scrapeWithRetry(url) {
+        const epoch = stopEpoch;
+        const payload = await scrapeCached(url);
+        if (epoch !== stopEpoch) return undefined;
+        if (payload?.stopPrices) return payload;
+        const attempt = autoRetryChain.then(async () => {
+            if (epoch !== stopEpoch) return undefined;
+            if (autoRetryGaveUp) return null;
+            await new Promise((r) => setTimeout(r, AUTO_RETRY_PAUSE_MS));
+            if (epoch !== stopEpoch) return undefined;
+            if (autoRetryGaveUp) return null;
+            const again = await scrapeCached(url);
+            if (!again?.stopPrices) autoRetryGaveUp = true;
+            console.info(`[Sky] Automatic repeat for ${url}: ${again?.stopPrices ? "succeeded" : "failed again"}`);
+            return again;
+        });
+        autoRetryChain = attempt.catch(() => {});
+        return attempt;
+    }
+
     // ============================================================
     // EXTRACTING CANDIDATES FROM A GRID RESPONSE
     // ============================================================
@@ -602,7 +692,8 @@
         return Number.isFinite(min) ? min : null;
     }
 
-    // filters: { outDays: Set, inDays: Set (Date#getDay values), directOnly: boolean }
+    // filters: { outDays: Set, inDays: Set (Date#getDay values) }. "Direct flights only" is not applied
+    // here: both prices are kept per date and the option works as a live view filter afterwards.
     function collectCandidates(gridResponse, todayDate, horizonDate, minNights, maxNights, acc, filters) {
         const grid = gridResponse?.PriceGrids?.Grid;
         if (!grid) return;
@@ -616,15 +707,14 @@
                 const cell = grid[row][col];
                 const directPrice = cell?.Direct?.Price;
                 const indirectPrice = cell?.Indirect?.Price;
-                if (filters.directOnly ? directPrice == null : directPrice == null && indirectPrice == null) continue;
-                const isDirect =
-                    filters.directOnly || (directPrice != null && (indirectPrice == null || directPrice <= indirectPrice));
+                if (directPrice == null && indirectPrice == null) continue;
+                const isDirect = directPrice != null && (indirectPrice == null || directPrice <= indirectPrice);
                 const price = isDirect ? directPrice : indirectPrice;
                 const inDate = new Date(inYear, inMonth - 1, row + 1);
                 const nights = Math.round((inDate - outDate) / 86400000);
                 if (nights < minNights || nights > maxNights) continue;
                 if (!filters.inDays.has(inDate.getDay())) continue;
-                acc.push({ outDate, inDate, nights, price, isDirect });
+                acc.push({ outDate, inDate, nights, price, isDirect, directPrice, indirectPrice });
             }
         }
     }
@@ -919,8 +1009,8 @@
       #sky-panel .sky-day { padding:10px 0; font-size:13px; }
       #sky-panel input[type="checkbox"] { width:22px; height:22px; padding:0; }
       #sky-start { margin-top:18px; padding:13px; font-size:15px; }
-      #sky-status, #sky-retry { font-size:13px; }
-      #sky-retry { padding:10px; }
+      #sky-status, #sky-retry, #sky-stop { font-size:13px; }
+      #sky-retry, #sky-stop { padding:10px; }
     }
     #sky-scroll-thumb { position:absolute; top:0; right:3px; width:6px; border-radius:3px;
       background:#d3d8e0; cursor:pointer; display:none; }
@@ -936,6 +1026,7 @@
     #sky-panel .sky-field label { color:#5b6472; }
     #sky-panel .sky-hint { margin-top:4px; font-size:11px; color:#8a929e; }
     #sky-panel .sky-hint[hidden] { display:none; }
+    #sky-panel #sky-wait-note { margin:6px 0 2px; }
     #sky-panel .sky-days-field { margin-top:8px; }
     #sky-panel .sky-days-label { display:block; color:#5b6472; margin-bottom:4px; }
     #sky-panel .sky-days-hint { color:#8a929e; }
@@ -960,6 +1051,10 @@
       background:#fff; color:#0062e3; font:inherit; font-size:12px; font-weight:600; cursor:pointer; }
     #sky-retry:hover { background:#eef5fd; }
     #sky-retry[hidden] { display:none; }
+    #sky-stop { display:block; width:100%; margin-top:8px; padding:7px 10px; border:1px solid #c0392b; border-radius:6px;
+      background:#fff; color:#c0392b; font:inherit; font-size:12px; font-weight:600; cursor:pointer; }
+    #sky-stop:hover { background:#fdf0ee; }
+    #sky-stop[hidden] { display:none; }
     #sky-progress-track { margin-top:6px; height:4px; border-radius:2px; background:#eef0f3; overflow:hidden; display:none; }
     #sky-progress-bar { height:100%; width:0%; background:#0062e3; transition:width .2s ease; }
     #sky-results { margin-top:6px; }
@@ -1001,6 +1096,23 @@
         progressTrack.style.display = "block";
         progressTrack.setAttribute("aria-valuenow", String(percent));
         progressBar.style.width = `${percent}%`;
+    }
+    // While a search or price lookup is running: duration note and stop button are visible, and the
+    // tab title shows it (a "done" title is set when the lookup finishes), so a background tab can be
+    // checked at a glance.
+    let baseTitle = null;
+    function setTabTitle(prefix) {
+        try {
+            if (baseTitle === null) baseTitle = document.title;
+            document.title = prefix ? `${prefix} ${baseTitle}` : baseTitle;
+        } catch {
+            // a page that does not allow it - the title is only a convenience
+        }
+    }
+    function setBusy(on) {
+        panel.querySelector("#sky-wait-note").hidden = !on;
+        panel.querySelector("#sky-stop").hidden = !on;
+        if (on) setTabTitle("⏳");
     }
     function hideProgress(delayMs) {
         setTimeout(() => {
@@ -1085,6 +1197,8 @@
           <button id="sky-start">${s.startSearch}</button>
         </details>
         <div id="sky-status" role="status" aria-live="polite"></div>
+        <div id="sky-wait-note" class="sky-hint">${s.durationNote}</div>
+        <button id="sky-stop" hidden>${s.stopSearch}</button>
         <button id="sky-retry" hidden>${s.retryFailed}</button>
         <div id="sky-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="sky-progress-bar"></div></div>
         <div id="sky-results"></div>
@@ -1123,6 +1237,7 @@
         progressBar = panel.querySelector("#sky-progress-bar");
         panel.querySelector("#sky-start").onclick = runSearch;
         panel.querySelector("#sky-retry").onclick = retryFailedPrices;
+        panel.querySelector("#sky-stop").onclick = stopSearch;
         panel.querySelectorAll("input").forEach((input) => {
             input.addEventListener("keydown", (e) => {
                 if (e.key === "Enter") runSearch();
@@ -1164,7 +1279,10 @@
             });
         });
         updateDayHints();
-        panel.querySelector("#sky-direct-only").addEventListener("change", persistSettings);
+        panel.querySelector("#sky-direct-only").addEventListener("change", () => {
+            persistSettings();
+            onDirectOnlyChange();
+        });
         // Many months mean many calendar requests: warn from this value on
         const rangeHintEl = panel.querySelector("#sky-range-hint");
         const updateRangeHint = () => {
@@ -1272,11 +1390,10 @@
 
     const TOP_COUNT = 5; // cards shown
     const MAX_VERIFIED = 15; // upper limit of real-price lookups per search
-    const EXTRA_BATCH = 3; // extra dates checked in parallel per round
+    const SCRAPE_PARALLEL = 3; // real-price lookups at the same time (first lookup and extension together); 5 failed, 1 was slow
 
     let lastTop = [];
     let candidatePool = []; // all calendar candidates, cheapest calendar price first
-    let verifiedExtras = []; // checked dates that did not make it into the top cards
     let lastOrigin = "";
     let lastDestination = "";
 
@@ -1315,11 +1432,47 @@
 
     function renderResults(candidates, origin, destination) {
         candidatePool = candidates;
-        verifiedExtras = [];
-        lastTop = pickDiverse(candidates, TOP_COUNT);
         lastOrigin = origin;
         lastDestination = destination;
+        rebuildTopForView();
         renderCards();
+    }
+
+    // "Direct flights only" is a view filter over the same candidates: in that view a date is only
+    // considered if the calendar has a direct price for it, and its calendar price is the direct one.
+    const inView = (c) => !directOnly || c.directPrice != null;
+    const calendarPrice = (c) => (directOnly ? c.directPrice : c.price);
+    const hasPrice = (c) => Number.isFinite(acceptablePrice(c.realStopPrices));
+
+    // Picks the cards for the current view from everything known so far: dates whose real price is
+    // already loaded come first (cheapest, spread over the weeks); missing slots are filled with the
+    // cheapest dates by calendar price, whose real price still has to be looked up. Failed lookups
+    // that are already shown (plus the ones just reported) stay, so they can be retried.
+    function rebuildTopForView(justFailed = []) {
+        const eligible = candidatePool.filter(inView);
+        const priced = eligible.filter(hasPrice).sort((a, b) => compareCandidates(a, b, lastTargetNights));
+        const failed = [...new Set([...lastTop.filter((c) => c.realStopPrices === null && inView(c)), ...justFailed])].slice(0, TOP_COUNT);
+        const slots = TOP_COUNT - failed.length;
+        let top = pickDiverse(priced, slots);
+        if (top.length < slots) {
+            const unchecked = eligible.filter((c) => c.realStopPrices === undefined).sort((a, b) => calendarPrice(a) - calendarPrice(b));
+            top = top.concat(pickDiverse(unchecked, slots - top.length));
+        }
+        lastTop = [...top, ...failed];
+    }
+
+    // Switching the checkbox after a search: show what is known right away, then look up the real
+    // prices of dates that could belong into the new top cards (results already loaded are kept).
+    function onDirectOnlyChange() {
+        if (searching || !candidatePool.length) return;
+        directOnly = panel.querySelector("#sky-direct-only").checked;
+        rebuildTopForView();
+        lastTop.sort((a, b) => compareCandidates(a, b, lastTargetNights));
+        renderCards();
+        setBusy(true);
+        const indices = lastTop.flatMap((c, i) => (c.realStopPrices === undefined ? [i] : []));
+        if (indices.length) fetchRealPrices(lastPriorNote, lastTargetNights, indices);
+        else finishRun(lastPriorNote, lastTargetNights, ++runId);
     }
 
     function fmtLayover(minutes) {
@@ -1329,9 +1482,11 @@
         return t().maxLayover(h, m);
     }
 
-    // Set at the start of each search from the "Direct flights only" checkbox; retries of failed
-    // price lookups keep using the value the search was started with.
+    // State of the "Direct flights only" checkbox (live: see onDirectOnlyChange)
     let directOnly = false;
+    let searching = false; // calendars are being loaded: the checkbox is read when the results are built
+    let searchId = 0; // every search gets a number as well, so "Stop" can end the calendar loading
+    let runId = 0; // every price-lookup run gets a number; an older run stops touching the page when a newer one starts
 
     function directOnePrices(payload) {
         const stopPrices = payload?.stopPrices;
@@ -1421,6 +1576,9 @@
 
     async function fetchRealPrices(priorNote, targetNights, indices = lastTop.map((_, i) => i), isRetry = false) {
         const s = t();
+        const myRun = ++runId;
+        if (isRetry) autoRetryGaveUp = false; // the manual retry button starts over
+        setBusy(true);
         let done = 0;
         const total = indices.length;
         lastPriorNote = priorNote;
@@ -1446,9 +1604,10 @@
                 pricesEl.replaceChildren(loading);
             }
             const url = skyscannerLink(lastOrigin, lastDestination, c.outDate, c.inDate);
-            const payload = await scrapeInTab(url);
+            const payload = await scrapeWithRetry(url);
             if (isRetry) console.info(`[Sky] Retry for ${fmtDate(c.outDate)}→${fmtDate(c.inDate)}: ${payload ? "succeeded" : "failed again"}`);
             c.realStopPrices = payload;
+            if (myRun !== runId) return; // a newer run took over; the result stays stored for it
             cardEl?.classList.toggle("sky-card-failed", !payload);
             if (pricesEl) pricesEl.innerHTML = stopPricesLabel(payload);
             const priceEl = cardEl?.querySelector(".sky-price");
@@ -1460,10 +1619,19 @@
             setStatus(s.checkingPrices(done, total));
         });
         await Promise.all(jobs);
+        if (myRun !== runId) return;
+        await finishRun(priorNote, targetNights, myRun);
+    }
+
+    // Second half of a lookup run: sort the cards, look for better dates, show the final status.
+    async function finishRun(priorNote, targetNights, myRun) {
+        const s = t();
+        const retryEl = panel.querySelector("#sky-retry");
         // Show the checked cards in price order right away; the extension below may still replace some
         lastTop.sort((a, b) => compareCandidates(a, b, targetNights));
         renderCards();
-        await extendWithBetterCandidates(targetNights);
+        await extendWithBetterCandidates(targetNights, myRun);
+        if (myRun !== runId) return;
         lastTop.sort((a, b) => compareCandidates(a, b, targetNights));
         renderCards();
         const failed = lastTop.filter((c) => !hasRealPrices(c)).length;
@@ -1472,59 +1640,96 @@
         const combinedNote = [priorNote, realPriceNote, hint].filter(Boolean).join(" · ");
         setStatus(combinedNote, Boolean(priorNote || realPriceNote));
         retryEl.hidden = !failed;
+        setBusy(false);
+        const best = lastTop.find(hasPrice);
+        setTabTitle(best ? `✓ ${formatPrice(acceptablePrice(best.realStopPrices), currencyFormatFromPayload(best.realStopPrices))}` : "✓");
         hideProgress(400);
     }
 
     // The calendar price of a date is a lower bound for its real direct/one-stop price (the
     // calendar's "indirect" price also includes 2+ stops). So a date that was not checked yet can
-    // only beat the current top cards if its calendar price is below the worst top price. Check
-    // such dates in small rounds until none is left (or MAX_VERIFIED is reached), then keep the
-    // best cards. Direct-only searches compare like with like, so nothing to do there.
+    // only beat the current top cards if its calendar price is below the worst top price. Such dates
+    // are checked a few at a time (a new one starts as soon as another finishes, using the current
+    // bound) until none is left or MAX_VERIFIED is reached; the cards are updated as better prices
+    // arrive. In the direct-only view it only fills up the cards that are still missing.
     // A failed lookup (likely bot protection) stops the extension: it starts only when all top
-    // cards have a price (a successful retry calls this again), and a failure within a round ends
-    // it, keeping the failed dates as cards so they can be retried instead of silently dropping them.
-    async function extendWithBetterCandidates(targetNights) {
-        if (directOnly || lastTop.some((c) => !hasRealPrices(c))) return;
+    // cards have a price (a successful retry calls this again), and the failed dates stay as cards
+    // so they can be retried instead of silently dropping them.
+    async function extendWithBetterCandidates(targetNights, myRun) {
+        if (lastTop.some((c) => !hasRealPrices(c))) return;
         const s = t();
-        const checked = () => [...lastTop, ...verifiedExtras];
-        const priced = () =>
-            checked()
-                .filter((c) => Number.isFinite(acceptablePrice(c.realStopPrices)))
-                .sort((a, b) => compareCandidates(a, b, targetNights));
+        const inflight = new Set();
+        const finished = () => candidatePool.filter((c) => inView(c) && c.realStopPrices !== undefined);
+        const priced = () => finished().filter(hasPrice).sort((a, b) => compareCandidates(a, b, targetNights));
+        const justFailed = [];
         let extended = false;
-        for (;;) {
+        let stopped = false;
+
+        const pickNext = () => {
             const best = priced();
+            if (directOnly && best.length + inflight.size >= TOP_COUNT) return null;
             const bound = best.length >= TOP_COUNT ? acceptablePrice(best[TOP_COUNT - 1].realStopPrices) : Infinity;
-            const tried = new Set(checked());
-            const room = MAX_VERIFIED - tried.size;
-            if (room <= 0) break;
-            const next = candidatePool.filter((c) => !tried.has(c) && c.price < bound).slice(0, Math.min(EXTRA_BATCH, room));
-            if (!next.length) break;
-            extended = true;
-            let done = tried.size;
-            const showProgress = () => {
-                setProgress(done / MAX_VERIFIED);
-                setStatus(s.checkingMore(done, MAX_VERIFIED));
-            };
-            showProgress();
-            await Promise.all(
-                next.map(async (c) => {
-                    c.realStopPrices = await scrapeInTab(skyscannerLink(lastOrigin, lastDestination, c.outDate, c.inDate));
-                    verifiedExtras.push(c);
-                    done++;
-                    showProgress();
-                }),
-            );
-            if (next.some((c) => !hasRealPrices(c))) break;
-        }
-        if (!extended) return;
-        const merged = checked().sort((a, b) => compareCandidates(a, b, targetNights));
-        const failedOnes = merged.filter((c) => !hasRealPrices(c)).slice(0, TOP_COUNT);
-        const withPrice = merged.filter(hasRealPrices);
-        lastTop = [...pickDiverse(withPrice, TOP_COUNT - failedOnes.length), ...failedOnes];
-        verifiedExtras = merged.filter((c) => !lastTop.includes(c));
-        console.info(`[Sky] Checked ${merged.length} dates in total to find the best ${TOP_COUNT}`);
-        renderCards();
+            if (finished().length + inflight.size >= MAX_VERIFIED) return null;
+            let next = null;
+            for (const c of candidatePool) {
+                if (!inView(c) || c.realStopPrices !== undefined || inflight.has(c) || !(calendarPrice(c) < bound)) continue;
+                if (!next || calendarPrice(c) < calendarPrice(next)) next = c;
+            }
+            return next;
+        };
+        const showProgress = () => {
+            if (myRun !== runId) return;
+            setProgress(finished().length / MAX_VERIFIED);
+            setStatus(s.checkingMore(finished().length, MAX_VERIFIED));
+        };
+        const refreshCards = () => {
+            const before = lastTop.map((c) => `${fmtDate(c.outDate)}-${fmtDate(c.inDate)}`).join();
+            rebuildTopForView(justFailed);
+            lastTop.sort((a, b) => compareCandidates(a, b, targetNights));
+            if (lastTop.map((c) => `${fmtDate(c.outDate)}-${fmtDate(c.inDate)}`).join() !== before) renderCards();
+        };
+        const worker = async () => {
+            while (!stopped && myRun === runId) {
+                const c = pickNext();
+                if (!c) return;
+                extended = true;
+                inflight.add(c);
+                showProgress();
+                const payload = await scrapeWithRetry(skyscannerLink(lastOrigin, lastDestination, c.outDate, c.inDate));
+                inflight.delete(c);
+                c.realStopPrices = payload;
+                if (myRun !== runId) return;
+                if (!hasRealPrices(c)) {
+                    justFailed.push(c);
+                    stopped = true;
+                }
+                showProgress();
+                refreshCards();
+            }
+        };
+        await Promise.all(Array.from({ length: SCRAPE_PARALLEL }, worker));
+        if (!extended || myRun !== runId) return;
+        refreshCards();
+        console.info(`[Sky] Checked ${finished().length} dates in total to find the best ${TOP_COUNT}`);
+    }
+
+    // "Stop": retires everything that is running. Lookups already sent finish in the background (and
+    // land in the price cache), but they no longer touch the page. Cards without a price are dropped.
+    function stopSearch() {
+        const s = t();
+        searchId++;
+        runId++;
+        stopEpoch++;
+        searching = false;
+        lastTop = lastTop.filter((c) => c.realStopPrices !== undefined);
+        lastTop.sort((a, b) => compareCandidates(a, b, lastTargetNights));
+        if (lastTop.length) renderCards();
+        else resultsEl.innerHTML = "";
+        setBusy(false);
+        setTabTitle("");
+        setStatus(s.stopped);
+        panel.querySelector("#sky-retry").hidden = !lastTop.some((c) => !hasRealPrices(c));
+        hideProgress(0);
     }
 
     function retryFailedPrices() {
@@ -1551,6 +1756,15 @@
         );
         const filters = readFilters();
         directOnly = filters.directOnly;
+        searching = true;
+        const mySearch = ++searchId;
+        runId++; // lookups of an earlier search must not touch the new results
+        stopEpoch++;
+        autoRetryGaveUp = false;
+        candidatePool = [];
+        lastTop = [];
+        panel.querySelector("#sky-retry").hidden = true;
+        setBusy(true);
         resultsEl.innerHTML = "";
         logDebug(
             DEBUG,
@@ -1563,6 +1777,7 @@
         const failedPairs = [];
 
         for (let i = 0; i < pairs.length; i++) {
+            if (mySearch !== searchId) return; // stopped (or a new search started)
             const { outYM, inYM } = pairs[i];
             setProgress(i / pairs.length);
             setStatus(s.loading(i + 1, pairs.length, minNights, maxNights));
@@ -1583,6 +1798,7 @@
             if (!fromCache && i < pairs.length - 1) await new Promise((r) => setTimeout(r, REQUEST_DELAY_MS));
         }
 
+        if (mySearch !== searchId) return;
         setProgress(1);
         candidates.sort((a, b) => a.price - b.price);
         if (DEBUG) {
@@ -1593,13 +1809,18 @@
             logDebug(DEBUG, `[Sky] Search done: ${candidates.length} candidates total, top10: ${top10Str}`);
         }
         const gridFailureNote = failedPairs.length ? s.gridFailures : "";
+        directOnly = panel.querySelector("#sky-direct-only").checked; // may have been toggled while the calendars loaded
+        searching = false;
+        lastTargetNights = targetNights;
         renderResults(candidates, origin, destination);
         panel.querySelector("#sky-start").textContent = s.searchAgain;
-        if (!candidates.length) {
+        if (!lastTop.length) {
             setStatus(
                 gridFailureNote ? `${gridFailureNote} · ${s.reloadHint}` : s.doneNoResults(pairs.length),
                 Boolean(gridFailureNote),
             );
+            setBusy(false);
+            setTabTitle("");
             hideProgress(400);
         } else {
             fetchRealPrices(gridFailureNote, targetNights);
