@@ -40,13 +40,22 @@ function authHeader() {
   return { Authorization: `JWT ${unsigned}.${sig}` };
 }
 
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// Server errors (502/503/504) are retried a few times; everything else fails right away
 async function request(method, path, body) {
-  const res = await fetch(API + path, { method, headers: authHeader(), body });
-  const text = await res.text();
-  let json = null;
-  try { json = JSON.parse(text); } catch { /* not JSON */ }
-  if (!res.ok) throw new Error(`${method} ${path} -> HTTP ${res.status}: ${text.slice(0, 800)}`);
-  return json;
+  for (let attempt = 1; ; attempt++) {
+    const res = await fetch(API + path, { method, headers: authHeader(), body });
+    const text = await res.text();
+    if (res.ok) {
+      try { return JSON.parse(text); } catch { return null; }
+    }
+    if ([502, 503, 504].includes(res.status) && attempt < 4) {
+      await sleep(5000 * attempt);
+      continue;
+    }
+    throw new Error(`${method} ${path} -> HTTP ${res.status}: ${text.slice(0, 800)}`);
+  }
 }
 
 const addonPath = `/addons/addon/${encodeURIComponent(addon)}`;
@@ -69,11 +78,21 @@ async function main() {
   const uuid = created.uuid;
   console.log(`Upload ${uuid} created, waiting for the validation ...`);
 
-  let detail;
+  let detail = null;
+  let notFound = 0;
   for (let i = 0; i < 60; i++) {
-    detail = await request("GET", `/addons/upload/${uuid}/?full_check=true&addon=${encodeURIComponent(addon)}`);
+    try {
+      detail = await request("GET", `/addons/upload/${uuid}/?full_check=true&addon=${encodeURIComponent(addon)}`);
+    } catch (err) {
+      // A fresh upload can be invisible for a few seconds (HTTP 404 "Not found" right after the creation),
+      // so a 404 counts as "not there yet" for the first minute.
+      if (!/HTTP 404/.test(err.message) || ++notFound > 12) throw err;
+      detail = null;
+      await sleep(5000);
+      continue;
+    }
     if (detail.processed) break;
-    await new Promise((r) => setTimeout(r, 5000));
+    await sleep(5000);
   }
   if (!detail || !detail.processed) throw new Error("The validation did not finish within 5 minutes");
 
