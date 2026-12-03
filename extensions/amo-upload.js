@@ -78,16 +78,25 @@ async function main() {
   const uuid = created.uuid;
   console.log(`Upload ${uuid} created, waiting for the validation ...`);
 
+  // The status with the extra "check it as a new version of this add-on" run (full_check + addon). If AMO
+  // answers 404 for that variant, fall back to the plain status; the version create runs its own checks.
+  const uploadPath = `/addons/upload/${uuid}/`;
+  let statusPath = `${uploadPath}?full_check=true&addon=${encodeURIComponent(addon)}`;
   let detail = null;
   let notFound = 0;
   for (let i = 0; i < 60; i++) {
     try {
-      detail = await request("GET", `/addons/upload/${uuid}/?full_check=true&addon=${encodeURIComponent(addon)}`);
+      detail = await request("GET", statusPath);
     } catch (err) {
-      // A fresh upload can be invisible for a few seconds (HTTP 404 "Not found" right after the creation),
-      // so a 404 counts as "not there yet" for the first minute.
-      if (!/HTTP 404/.test(err.message) || ++notFound > 12) throw err;
+      if (!/HTTP 404/.test(err.message)) throw err;
       detail = null;
+      if (statusPath !== uploadPath) {
+        console.log("Status with full_check answered 404, using the plain upload status instead.");
+        statusPath = uploadPath;
+        continue;
+      }
+      // A fresh upload can be invisible for a few seconds, so a 404 counts as "not there yet" for a minute.
+      if (++notFound > 12) throw err;
       await sleep(5000);
       continue;
     }
