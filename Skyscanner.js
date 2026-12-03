@@ -158,6 +158,7 @@
             retryFailed: "Fehlgeschlagene erneut laden",
             stopSearch: "Suche stoppen",
             stopped: "Suche gestoppt – bisherige Ergebnisse werden angezeigt.",
+            stoppedEmpty: "Suche gestoppt – noch keine Ergebnisse.",
             closePanel: "Schließen",
             openPanel: "Suche öffnen",
             direct: "Direkt ab",
@@ -201,6 +202,7 @@
             retryFailed: "Retry failed",
             stopSearch: "Stop search",
             stopped: "Search stopped – showing the results found so far.",
+            stoppedEmpty: "Search stopped – no results yet.",
             closePanel: "Close",
             openPanel: "Open search",
             direct: "Direct from",
@@ -244,6 +246,7 @@
             retryFailed: "Reintentar los fallidos",
             stopSearch: "Detener búsqueda",
             stopped: "Búsqueda detenida: se muestran los resultados encontrados hasta ahora.",
+            stoppedEmpty: "Búsqueda detenida: todavía no hay resultados.",
             closePanel: "Cerrar",
             openPanel: "Abrir la búsqueda",
             direct: "Directo desde",
@@ -287,6 +290,7 @@
             retryFailed: "Réessayer les échecs",
             stopSearch: "Arrêter la recherche",
             stopped: "Recherche arrêtée – résultats trouvés jusqu'ici.",
+            stoppedEmpty: "Recherche arrêtée – pas encore de résultats.",
             closePanel: "Fermer",
             openPanel: "Ouvrir la recherche",
             direct: "Direct à partir de",
@@ -330,6 +334,7 @@
             retryFailed: "失敗分を再試行",
             stopSearch: "検索を停止",
             stopped: "検索を停止しました。ここまでに見つかった結果を表示しています。",
+            stoppedEmpty: "検索を停止しました。まだ結果はありません。",
             closePanel: "閉じる",
             openPanel: "検索を開く",
             direct: "直行",
@@ -373,6 +378,7 @@
             retryFailed: "Riprova quelle non riuscite",
             stopSearch: "Interrompi ricerca",
             stopped: "Ricerca interrotta: vengono mostrati i risultati trovati finora.",
+            stoppedEmpty: "Ricerca interrotta: ancora nessun risultato.",
             closePanel: "Chiudi",
             openPanel: "Apri la ricerca",
             direct: "Diretto da",
@@ -416,6 +422,7 @@
             retryFailed: "Tentar novamente as que falharam",
             stopSearch: "Parar busca",
             stopped: "Busca interrompida – mostrando os resultados encontrados até agora.",
+            stoppedEmpty: "Busca interrompida – ainda sem resultados.",
             closePanel: "Fechar",
             openPanel: "Abrir busca",
             direct: "Direto a partir de",
@@ -459,6 +466,7 @@
             retryFailed: "विफल अनुरोध दोबारा करें",
             stopSearch: "खोज रोकें",
             stopped: "खोज रोक दी गई – अब तक मिले परिणाम दिखाए जा रहे हैं।",
+            stoppedEmpty: "खोज रोक दी गई – अभी तक कोई परिणाम नहीं।",
             closePanel: "बंद करें",
             openPanel: "खोज खोलें",
             direct: "सीधी उड़ान, शुरुआती कीमत",
@@ -1727,7 +1735,7 @@
         else resultsEl.innerHTML = "";
         setBusy(false);
         setTabTitle("");
-        setStatus(s.stopped);
+        setStatus(lastTop.length ? s.stopped : s.stoppedEmpty);
         panel.querySelector("#sky-retry").hidden = !lastTop.some((c) => !hasRealPrices(c));
         hideProgress(0);
     }
