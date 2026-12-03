@@ -159,6 +159,7 @@
             stopSearch: "Suche stoppen",
             stopped: "Suche gestoppt – bisherige Ergebnisse werden angezeigt.",
             stoppedEmpty: "Suche gestoppt – noch keine Ergebnisse.",
+            retryingNote: "Eine Abfrage hat nicht geantwortet – neuer Versuch läuft …",
             closePanel: "Schließen",
             openPanel: "Suche öffnen",
             direct: "Direkt ab",
@@ -203,6 +204,7 @@
             stopSearch: "Stop search",
             stopped: "Search stopped – showing the results found so far.",
             stoppedEmpty: "Search stopped – no results yet.",
+            retryingNote: "A lookup did not respond – trying again …",
             closePanel: "Close",
             openPanel: "Open search",
             direct: "Direct from",
@@ -247,6 +249,7 @@
             stopSearch: "Detener búsqueda",
             stopped: "Búsqueda detenida: se muestran los resultados encontrados hasta ahora.",
             stoppedEmpty: "Búsqueda detenida: todavía no hay resultados.",
+            retryingNote: "Una consulta no respondió: se está reintentando …",
             closePanel: "Cerrar",
             openPanel: "Abrir la búsqueda",
             direct: "Directo desde",
@@ -291,6 +294,7 @@
             stopSearch: "Arrêter la recherche",
             stopped: "Recherche arrêtée – résultats trouvés jusqu'ici.",
             stoppedEmpty: "Recherche arrêtée – pas encore de résultats.",
+            retryingNote: "Une requête n'a pas répondu – nouvel essai en cours …",
             closePanel: "Fermer",
             openPanel: "Ouvrir la recherche",
             direct: "Direct à partir de",
@@ -335,6 +339,7 @@
             stopSearch: "検索を停止",
             stopped: "検索を停止しました。ここまでに見つかった結果を表示しています。",
             stoppedEmpty: "検索を停止しました。まだ結果はありません。",
+            retryingNote: "応答のない問い合わせがあります。再試行中…",
             closePanel: "閉じる",
             openPanel: "検索を開く",
             direct: "直行",
@@ -379,6 +384,7 @@
             stopSearch: "Interrompi ricerca",
             stopped: "Ricerca interrotta: vengono mostrati i risultati trovati finora.",
             stoppedEmpty: "Ricerca interrotta: ancora nessun risultato.",
+            retryingNote: "Una richiesta non ha risposto – nuovo tentativo in corso …",
             closePanel: "Chiudi",
             openPanel: "Apri la ricerca",
             direct: "Diretto da",
@@ -423,6 +429,7 @@
             stopSearch: "Parar busca",
             stopped: "Busca interrompida – mostrando os resultados encontrados até agora.",
             stoppedEmpty: "Busca interrompida – ainda sem resultados.",
+            retryingNote: "Uma consulta não respondeu – tentando novamente …",
             closePanel: "Fechar",
             openPanel: "Abrir busca",
             direct: "Direto a partir de",
@@ -467,6 +474,7 @@
             stopSearch: "खोज रोकें",
             stopped: "खोज रोक दी गई – अब तक मिले परिणाम दिखाए जा रहे हैं।",
             stoppedEmpty: "खोज रोक दी गई – अभी तक कोई परिणाम नहीं।",
+            retryingNote: "एक अनुरोध का जवाब नहीं आया – दोबारा कोशिश की जा रही है …",
             closePanel: "बंद करें",
             openPanel: "खोज खोलें",
             direct: "सीधी उड़ान, शुरुआती कीमत",
@@ -659,11 +667,21 @@
     let autoRetryGaveUp = false;
     let stopEpoch = 0; // raised by "Stop" and by every new search: queued repeats of older work are dropped
 
+    // The first attempt can take up to 45 s before it gives up, the repeat the same again: say so on the page
+    // while a repeat is waiting or running, so the pause does not look like a hang.
+    let repeatsPending = 0;
+    function showRepeatNote() {
+        const el = panel?.querySelector("#sky-retry-note");
+        if (el) el.hidden = repeatsPending <= 0;
+    }
+
     async function scrapeWithRetry(url) {
         const epoch = stopEpoch;
         const payload = await scrapeCached(url);
         if (epoch !== stopEpoch) return undefined;
         if (payload?.stopPrices) return payload;
+        repeatsPending++;
+        showRepeatNote();
         const attempt = autoRetryChain.then(async () => {
             if (epoch !== stopEpoch) return undefined;
             if (autoRetryGaveUp) return null;
@@ -676,7 +694,10 @@
             return again;
         });
         autoRetryChain = attempt.catch(() => {});
-        return attempt;
+        return attempt.finally(() => {
+            repeatsPending = Math.max(0, repeatsPending - 1);
+            showRepeatNote();
+        });
     }
 
     // ============================================================
@@ -1125,6 +1146,7 @@
     function setBusy(on) {
         panel.querySelector("#sky-wait-note").hidden = !on;
         panel.querySelector("#sky-stop").hidden = !on;
+        if (!on) panel.querySelector("#sky-retry-note").hidden = true;
         if (on) setTabTitle("⏳");
     }
     function hideProgress(delayMs) {
@@ -1211,6 +1233,7 @@
         </details>
         <div id="sky-status" role="status" aria-live="polite"></div>
         <div id="sky-wait-note" class="sky-hint">${s.durationNote}</div>
+        <div id="sky-retry-note" class="sky-hint" hidden>${s.retryingNote}</div>
         <button id="sky-stop" hidden>${s.stopSearch}</button>
         <button id="sky-retry" hidden>${s.retryFailed}</button>
         <div id="sky-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="sky-progress-bar"></div></div>
@@ -1667,7 +1690,9 @@
         retryEl.hidden = !failed;
         setBusy(false);
         const best = lastTop.find(hasPrice);
-        setTabTitle(best ? `✓ ${formatPrice(acceptablePrice(best.realStopPrices), currencyFormatFromPayload(best.realStopPrices))}` : "✓");
+        // A check mark only when every card has its price; with failed lookups a warning sign says "not complete"
+        const mark = failed ? "⚠" : "✓";
+        setTabTitle(best ? `${mark} ${formatPrice(acceptablePrice(best.realStopPrices), currencyFormatFromPayload(best.realStopPrices))}` : mark);
         hideProgress(400);
     }
 
