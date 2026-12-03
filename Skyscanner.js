@@ -1075,6 +1075,11 @@
     .sky-card .sky-price { color:#1f2430; font-weight:700; font-size:17px; cursor:default; }
     /* No price is shown until it has been verified (the calendar price often changes) */
     .sky-card .sky-price:empty { display:none; }
+    .sky-card .sky-price.sky-price-estimate { color:#8a929e; font-weight:400; font-size:15px; }
+    .sky-skeleton { height:68px; margin-top:8px; border-radius:8px;
+      background:linear-gradient(90deg,#eef0f3 25%,#f7f8fa 50%,#eef0f3 75%); background-size:200% 100%; animation:sky-shimmer 1.3s linear infinite; }
+    @keyframes sky-shimmer { from { background-position:200% 0; } to { background-position:-200% 0; } }
+    @media (prefers-reduced-motion: reduce) { .sky-skeleton { animation:none; } }
     .sky-card .sky-dates { color:#3a4250; margin-top:2px; }
     .sky-card .sky-real-prices { display:flex; flex-direction:column; align-items:flex-start; gap:3px; margin-top:6px; }
     .sky-card .sky-real-prices .sky-chip { background:#eef0f3; border-radius:4px; padding:2px 6px; font-size:11px; color:#3a4250; white-space:nowrap; }
@@ -1405,6 +1410,16 @@
     let lastOrigin = "";
     let lastDestination = "";
 
+    // The real price once it is known; before that the calendar price, grey and marked with "~", so a
+    // card is useful at once (the calendar price is the lower bound the real one is checked against).
+    function priceHtml(c, realPrice, formatHint) {
+        if (Number.isFinite(realPrice)) return `<span class="sky-price">${esc(formatPrice(realPrice, formatHint))}</span>`;
+        const estimate = c.realStopPrices === undefined ? calendarPrice(c) : NaN;
+        if (Number.isFinite(estimate))
+            return `<span class="sky-price sky-price-estimate" data-estimate>~${esc(formatPrice(estimate, null))}</span>`;
+        return `<span class="sky-price"></span>`;
+    }
+
     function cardHtml(c, i, isShortestOneLayover, origin, destination) {
         const s = t();
         const realPrice = acceptablePrice(c.realStopPrices);
@@ -1413,7 +1428,7 @@
           <a class="sky-card${c.realStopPrices === null ? " sky-card-failed" : ""}" data-idx="${i}" href="${esc(skyscannerLink(origin, destination, c.outDate, c.inDate))}" target="_blank" rel="noopener noreferrer">
             <div class="sky-price-row">
               <span class="sky-rank">${i + 1}</span>
-              <span class="sky-price">${Number.isFinite(realPrice) ? esc(formatPrice(realPrice, formatHint)) : ""}</span>
+              ${priceHtml(c, realPrice, formatHint)}
             </div>
             <div class="sky-dates">${fmtDate(c.outDate)} → ${fmtDate(c.inDate)} (${s.nightsSuffix(c.nights)})</div>
             <span class="sky-real-prices" data-real-prices>${c.realStopPrices !== undefined ? stopPricesLabel(c.realStopPrices, isShortestOneLayover) : ""}</span>
@@ -1601,8 +1616,6 @@
             const cardEl = resultsEl.querySelector(`.sky-card[data-idx="${i}"]`);
             const pricesEl = cardEl?.querySelector("[data-real-prices]");
             cardEl?.classList.remove("sky-card-failed");
-            const oldPriceEl = cardEl?.querySelector(".sky-price");
-            if (oldPriceEl) oldPriceEl.textContent = "";
             if (pricesEl) {
                 const loading = document.createElement("span");
                 loading.className = "sky-loading";
@@ -1620,7 +1633,11 @@
             if (pricesEl) pricesEl.innerHTML = stopPricesLabel(payload);
             const priceEl = cardEl?.querySelector(".sky-price");
             const realPrice = acceptablePrice(payload);
-            if (priceEl && Number.isFinite(realPrice)) priceEl.textContent = formatPrice(realPrice, currencyFormatFromPayload(payload));
+            if (priceEl) {
+                priceEl.classList.remove("sky-price-estimate");
+                priceEl.removeAttribute("data-estimate");
+                priceEl.textContent = Number.isFinite(realPrice) ? formatPrice(realPrice, currencyFormatFromPayload(payload)) : "";
+            }
             reorderCardsLive(targetNights);
             done++;
             setProgress(done / total);
@@ -1773,7 +1790,7 @@
         lastTop = [];
         panel.querySelector("#sky-retry").hidden = true;
         setBusy(true);
-        resultsEl.innerHTML = "";
+        resultsEl.innerHTML = '<div class="sky-skeleton"></div>'.repeat(TOP_COUNT); // placeholders until the calendars are loaded
         logDebug(
             DEBUG,
             `[Sky] Search start: ${origin}→${destination}, rangeMonths=${rangeMonths}, targetNights=${targetNights}, nightsWindow=[${minNights},${maxNights}]`,
