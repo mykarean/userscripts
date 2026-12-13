@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name            IMDb with additional ratings
 // @description     Adds additional ratings (TMDB, Douban, Metacritic, Rotten Tomatoes, MyAnimeList) to imdb.com for movies and series. These can be activated or deactivated individually in the extension's configuration menu, which is accessible via the Tampermonkey menu. The extension also allows you to copy movie metadata by simply clicking on the runtime below the movie title.
-// @version         20261202
+// @version         20261213
 // @author          mykarean
 // @icon            http://imdb.com/favicon.ico
 // @match           https://*.imdb.com/title/*
@@ -906,8 +906,10 @@ async function getRottenTomatoesData() {
                             return String(rawCount).includes("+") ? `${formattedCount}+` : formattedCount;
                         };
 
-                        const criticRating = formatRating(ratingData.criticsScore.score);
-                        const userRating = formatRating(ratingData.audienceScore.score);
+                        // RT replaced "score" with "scorePercent" (e.g. "83%"); keep "score" as fallback
+                        const rawScore = (s) => parseInt(s?.scorePercent ?? s?.score, 10);
+                        const criticRating = formatRating(rawScore(ratingData.criticsScore));
+                        const userRating = formatRating(rawScore(ratingData.audienceScore));
                         const criticVoteCount = criticRating !== 0 ? formatVoteCount(ratingData.criticsScore.ratingCount) : 0;
                         const userVoteCount = userRating !== 0 ? formatVoteCount(ratingData.audienceScore.bandedRatingCount) : 0;
 
