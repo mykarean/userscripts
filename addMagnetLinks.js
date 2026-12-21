@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name            Magnet Links & Torrent Search Filter
 // @description     Adds magnet links to BT4G, Limetorrents, KickassTorrents (katcr.to), BT1207, filtering of search results by minimum and maximum size (BT4G only), grouping and one-click opening of similarly-sized items when sorted by size (BT4G only), Cloudflare block detection, automatic reload in case of server errors every 5 minutes
-// @version         20261031
+// @version         20261221
 // @author          mykarean
 // @match           *://bt4gprx.com/*
 // @include         /^https?:\/\/limetorrents?\.[a-z]+\/(search|get-posts\/)/
@@ -597,7 +597,8 @@ function getSearchResultLinks() {
             return true;
         });
     } else if (isLimeOne) {
-        return document.querySelectorAll('.tt-name a[href^="/post-detail/"]');
+        // Skips the empty icon anchor in front of each title (same href as the title link)
+        return document.querySelectorAll('.tt-name a[href^="/post-detail/"]:not(.csprite_dl14)');
     } else if (isLimetorrents) {
         // Skips the sponsored table and the empty icon anchor in front of each title
         return document.querySelectorAll("table.table2 .tt-name a.openPopup:not(.csprite_dl14)");
