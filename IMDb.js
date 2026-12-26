@@ -1,11 +1,13 @@
 // ==UserScript==
 // @name            IMDb with additional ratings
-// @description     Adds additional ratings (TMDB, Douban, Metacritic, Rotten Tomatoes, MyAnimeList) to imdb.com for movies and series. These can be activated or deactivated individually in the extension's configuration menu, which is accessible via the Tampermonkey menu. The extension also allows you to copy movie metadata by simply clicking on the runtime below the movie title.
-// @version         20261213
+// @description     Adds additional ratings (TMDB, Douban, Metacritic, Rotten Tomatoes, MyAnimeList) to imdb.com for movies and series. These can be activated or deactivated individually in the extension's configuration menu, which is accessible via the Tampermonkey menu. The extension also allows you to copy movie metadata by simply clicking on the runtime below the movie title. It also shows user reviews in full and the five best rated movies and series on person pages.
+// @version         20261226
 // @author          mykarean
 // @icon            http://imdb.com/favicon.ico
 // @match           https://*.imdb.com/title/*
 // @match           https://*.imdb.com/*/title/*
+// @match           https://*.imdb.com/name/*
+// @match           https://*.imdb.com/*/name/*
 // @connect         api.themoviedb.org
 // @connect         api.douban.com
 // @connect         wikidata.org
@@ -30,7 +32,12 @@
 // -----------------------------------------------------------------------------------------------------
 
 const RATING_SOURCE_OPTIONS = ["TMDB", "Douban", "Metacritic", "Rotten Tomatoes", "My Anime List"];
-const imdbId = window.location.pathname.match(/title\/(tt\d+)/)[1];
+const imdbId = window.location.pathname.match(/title\/(tt\d+)/)?.[1];
+// only the main page of a person, not sub pages like /bio or /mediaviewer
+// (a function, because IMDb can change the page without reloading it)
+const getNameId = () => window.location.pathname.match(/\/name\/(nm\d+)\/?$/)?.[1];
+// the labels are in TEXTS
+const EXTRA_OPTIONS = ["fullReviews", "topMovies", "topSeries"];
 const USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:150.0) Gecko/20100101 Firefox/150.0";
 const UNDEFINED_VALUE = "X";
 const INITIAL_VALUE = 0;
@@ -1204,6 +1211,409 @@ function collectMetadataForClipboard() {
     }
 }
 
+// -----------------------------------------------------------------------------------------------------
+// User reviews
+// -----------------------------------------------------------------------------------------------------
+
+/** User review cards on title and review pages: show the whole text and ignore clicks outside of links and buttons */
+function adjustReviewCards() {
+    const isReviewsPage = /\/reviews\/?$/.test(window.location.pathname);
+    const card = isReviewsPage ? "main .ipc-list-card--span" : '[data-testid="UserReviews"] .ipc-list-card--span';
+
+    GM_addStyle(`
+        /* reviews below each other instead of side by side, with the whole text */
+        [data-testid="user-reviews-summary-shoveler"] .ipc-shoveler__grid {
+            grid-auto-columns: unset !important;
+            grid-auto-flow: unset !important;
+            row-gap: 12px !important;
+            /* room for the shadows of the first and last card, which are cut off otherwise */
+            padding-block: 4px 8px !important;
+        }
+        /* the negative margin was made up for by the cards' own margin: same distance to the heading as in other sections */
+        [data-testid="user-reviews-summary-shoveler"] {
+            margin-block: 16px 0 !important;
+        }
+        [data-testid="user-reviews-summary-shoveler"] .ipc-shoveler__grid > .ipc-list-card--span {
+            margin-block: 0 !important;
+        }
+        [data-testid="user-reviews-summary-shoveler"] .ipc-html-content.ipc-html-content--base {
+            display: block;
+        }
+        /* no pointer over the card and its text, links keep it */
+        ${card}, ${card} .ipc-html-content, ${card} .ipc-html-content :not(a) { cursor: auto !important; }
+    `);
+
+    // the page with all reviews of a title cuts the texts off as well
+    if (isReviewsPage) {
+        GM_addStyle(`
+            main .ipc-html-content.ipc-html-content--base {
+                display: block;
+            }
+        `);
+    }
+
+    // one listener on the document also covers cards that are loaded or re-rendered later
+    document.addEventListener("click", (event) => {
+        if (event.target.closest?.(card) && !event.target.closest("a, button")) {
+            event.preventDefault();
+            event.stopPropagation();
+        }
+    }, true);
+}
+
+// -----------------------------------------------------------------------------------------------------
+// Person pages: top 5 movies and series above "Known for"
+// Source:  IMDb advanced title search (same origin) · embedded JSON of the result page
+// Depends: IMDb name ID (from URL)
+// -----------------------------------------------------------------------------------------------------
+
+const TOP_COUNT = 5;
+const TOP_LISTS = [
+    { option: "topMovies", id: "TopMovies", types: "feature", text: "movies" },
+    { option: "topSeries", id: "TopSeries", types: "tv_series,tv_miniseries", text: "series" },
+];
+// one entry per language of the IMDb interface
+const TEXTS = {
+    en: {
+        movies: "Top 5 movies",
+        series: "Top 5 series",
+        votes: "votes",
+        failed: "Could not be loaded, the heading links to the search.",
+        ratingsTitle: "Which ratings should be displayed?",
+        extrasTitle: "Extras (reload the page to apply)",
+        fullReviews: "Full user reviews",
+        topMovies: "Top 5 movies on person pages",
+        topSeries: "Top 5 series on person pages",
+        close: "Close",
+    },
+    de: {
+        movies: "Top 5 Filme",
+        series: "Top 5 Serien",
+        votes: "Stimmen",
+        failed: "Konnte nicht geladen werden, die Überschrift führt zur Suche.",
+        ratingsTitle: "Welche Bewertungen sollen angezeigt werden?",
+        extrasTitle: "Extras (Seite neu laden)",
+        fullReviews: "Vollständige Nutzerrezensionen",
+        topMovies: "Top 5 Filme auf Personenseiten",
+        topSeries: "Top 5 Serien auf Personenseiten",
+        close: "Schließen",
+    },
+    es: {
+        movies: "Top 5 películas",
+        series: "Top 5 series",
+        votes: "votos",
+        failed: "No se pudo cargar, el título enlaza a la búsqueda.",
+        ratingsTitle: "¿Qué puntuaciones quieres mostrar?",
+        extrasTitle: "Extras (recarga la página)",
+        fullReviews: "Reseñas de usuarios completas",
+        topMovies: "Top 5 películas en páginas de personas",
+        topSeries: "Top 5 series en páginas de personas",
+        close: "Cerrar",
+    },
+    fr: {
+        movies: "Top 5 des films",
+        series: "Top 5 des séries",
+        votes: "votes",
+        failed: "Chargement impossible, le titre mène à la recherche.",
+        ratingsTitle: "Quelles notes faut-il afficher ?",
+        extrasTitle: "Extras (recharger la page)",
+        fullReviews: "Critiques des utilisateurs en entier",
+        topMovies: "Top 5 des films sur les pages de personnes",
+        topSeries: "Top 5 des séries sur les pages de personnes",
+        close: "Fermer",
+    },
+    hi: {
+        movies: "टॉप 5 फ़िल्में",
+        series: "टॉप 5 सीरीज़",
+        votes: "वोट",
+        failed: "लोड नहीं हो सका, शीर्षक खोज पर ले जाता है।",
+        ratingsTitle: "कौन-सी रेटिंग दिखाई जाएँ?",
+        extrasTitle: "अतिरिक्त (लागू करने के लिए पेज रीलोड करें)",
+        fullReviews: "उपयोगकर्ताओं की पूरी समीक्षाएँ",
+        topMovies: "व्यक्ति पेजों पर टॉप 5 फ़िल्में",
+        topSeries: "व्यक्ति पेजों पर टॉप 5 सीरीज़",
+        close: "बंद करें",
+    },
+    it: {
+        movies: "Top 5 film",
+        series: "Top 5 serie",
+        votes: "voti",
+        failed: "Impossibile caricare, il titolo porta alla ricerca.",
+        ratingsTitle: "Quali valutazioni mostrare?",
+        extrasTitle: "Extra (ricarica la pagina)",
+        fullReviews: "Recensioni degli utenti complete",
+        topMovies: "Top 5 film nelle pagine delle persone",
+        topSeries: "Top 5 serie nelle pagine delle persone",
+        close: "Chiudi",
+    },
+    pt: {
+        movies: "Top 5 filmes",
+        series: "Top 5 séries",
+        votes: "votos",
+        failed: "Não foi possível carregar, o título leva à busca.",
+        ratingsTitle: "Quais avaliações devem ser exibidas?",
+        extrasTitle: "Extras (recarregue a página)",
+        fullReviews: "Avaliações de usuários completas",
+        topMovies: "Top 5 filmes nas páginas de pessoas",
+        topSeries: "Top 5 séries nas páginas de pessoas",
+        close: "Fechar",
+    },
+};
+
+/** Texts in the language of the page, English as fallback */
+const pageTexts = () => TEXTS[document.documentElement.lang.slice(0, 2)] ?? TEXTS.en;
+
+function topSearchUrl(nameId, types) {
+    // e.g. "/de" or "/es-es" for the translated interface, nothing for English
+    const language = window.location.pathname.match(/^\/[a-z]{2}(-[a-z]{2})?(?=\/)/)?.[0] ?? "";
+    return `https://www.imdb.com${language}/search/title/?title_type=${types}&role=${nameId}&sort=user_rating,desc`;
+}
+
+/** Loads the search page (same origin) and reads the result list from its embedded JSON */
+async function fetchTopTitles(nameId, types) {
+    // a large result page, as a lot of entries can be filtered out (talk shows, voice roles, ...)
+    const response = await fetch(`${topSearchUrl(nameId, types)}&count=250`);
+    const html = await response.text();
+    const json = new DOMParser().parseFromString(html, "text/html").getElementById("__NEXT_DATA__")?.textContent;
+    const items = json && JSON.parse(json).props?.pageProps?.searchResults?.titleResults?.titleListItems;
+    if (!items) throw new Error(`no result list in search page (HTTP ${response.status})`);
+    return items.filter(isOwnWork).slice(0, TOP_COUNT);
+}
+
+/** Only titles the person acted in (without voice roles and archive footage) or directed */
+function isOwnWork(item) {
+    const { cast, crews } = item.creditsMetadataForName ?? {};
+    // series do not mark voice roles, so acting in an animated title counts as one
+    const animated = item.genres?.some((genre) => /animation|animación|animazione|animação|ऐनिमेशन/i.test(genre));
+    const acted =
+        !animated &&
+        ["actor", "actress"].includes(cast?.category?.id) &&
+        !cast.attributes?.some((a) => /archiv|arquivo|आर्काइव|voice|stimme|voix|voz|voce|वॉइस/i.test(a));
+    return acted || !!crews?.some((c) => c.category?.id === "director");
+}
+
+const topRequests = new Map();
+
+/** One request per person and list */
+function requestTopTitles(nameId, types) {
+    const key = `${nameId} ${types}`;
+    if (!topRequests.has(key)) topRequests.set(key, fetchTopTitles(nameId, types));
+    return topRequests.get(key);
+}
+
+function createElement(tag, className, text) {
+    const element = document.createElement(tag);
+    if (className) element.className = className;
+    if (text != null) element.textContent = text;
+    return element;
+}
+
+function createTopCard(item) {
+    const card = createElement("a", "top-card");
+    card.href = `https://www.imdb.com/title/${item.titleId}/`;
+
+    const poster = createElement("img");
+    // request a small version of the image instead of the original
+    poster.src = item.primaryImage?.url?.replace(/\._V1_.*(?=\.\w+$)/, "._V1_QL75_UX280_") ?? "";
+    poster.alt = "";
+
+    const rating = (item.ratingSummary ?? item.ratingsSummary)?.aggregateRating;
+    const votes = (item.ratingSummary ?? item.ratingsSummary)?.voteCount;
+    const title = typeof item.titleText === "string" ? item.titleText : item.titleText?.text;
+    const year = typeof item.releaseYear === "object" ? item.releaseYear?.year : item.releaseYear;
+    const years = item.endYear && item.endYear !== year ? `${year}–${item.endYear}` : year;
+
+    // character names for actors, job names for crew members
+    const credits = item.creditsMetadataForName;
+    const role = credits?.cast?.characters?.join(", ") || credits?.crews?.map((c) => c.category?.text).filter(Boolean).join(", ");
+
+    const ratingLine = createElement("span");
+    ratingLine.append(
+        createElement("span", "top-card-star", "★"),
+        ` ${rating ? rating.toLocaleString(undefined, { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : "–"}`,
+    );
+
+    card.append(
+        poster,
+        ratingLine,
+        createElement("span", "top-card-title", title),
+        Object.assign(createElement("span", null, role), { title: role ?? "" }),
+        createElement("span", null, years),
+        createElement("span", null, votes && `${votes.toLocaleString()} ${pageTexts().votes}`),
+    );
+    return card;
+}
+
+function findKnownForSection() {
+    return document.querySelector('[data-testid="nm_flmg_kwn_for"]')?.closest("section") ?? null;
+}
+
+function addTopCss() {
+    if (document.getElementById("top-lists-css")) return;
+    GM_addStyle(`
+        /* less space than between IMDb's own sections */
+        section.top-list { padding-block: 8px; }
+        section.top-list[hidden] { display: none; }
+        .top-list .top-row { display: flex; gap: 16px; overflow-x: auto; padding-inline: var(--ipt-pageMargin, 24px); }
+        .top-list .top-card { display: flex; flex-direction: column; gap: 2px; flex: 0 0 calc((100% - 64px) / 5); min-width: 110px; font-size: 14px; line-height: 20px; text-decoration: none; color: var(--ipt-on-base-textSecondary-color, rgba(0, 0, 0, 0.54)); }
+        .top-list .top-card img { width: 100%; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 0 12px 12px; margin-bottom: 4px; background: rgba(128, 128, 128, 0.2); }
+        .top-list .top-card-title { font-size: 16px; font-weight: 600; color: var(--ipt-on-base-textPrimary-color, rgba(0, 0, 0, 0.87)); }
+        .top-list .top-card-star { color: #f5c518; }
+        /* one line each (long role lists would stretch the whole row), two for the title */
+        .top-list .top-card span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; flex: none; }
+        .top-list .top-card .top-card-title { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; min-height: 40px; }
+        /* lines without text keep their height, so that nothing moves when the data arrives */
+        .top-list .top-card span:not(.top-card-title) { min-height: 20px; }
+        /* grey bars instead of the texts, otherwise the block looks like a large gap while loading */
+        .top-list .top-card-placeholder span { color: transparent; background: linear-gradient(rgba(128, 128, 128, 0.18), rgba(128, 128, 128, 0.18)) left 4px / 60% 12px no-repeat; }
+        .top-list .top-card-placeholder .top-card-title { background-size: 90% 14px; }
+    `).setAttribute("id", "top-lists-css");
+}
+
+/** Empty card with the height of a real one */
+function createPlaceholderCard() {
+    const card = createElement("div", "top-card top-card-placeholder");
+    card.append(createElement("img"), ...["", "top-card-title", "", "", ""].map((className) => createElement("span", className, "\u00a0")));
+    return card;
+}
+
+/** Builds one block with the same spacing and heading as "Known for", filled as soon as the data is there */
+function createTopSection(list, nameId, knownFor) {
+    const section = createElement("section", `${knownFor.className} top-list`);
+    section.id = list.id;
+    section.dataset.nameId = nameId;
+
+    const heading = knownFor.querySelector(".ipc-title").cloneNode(true);
+    heading.querySelector("a").href = topSearchUrl(nameId, list.types);
+    // also drops the anchor icon and the id of the copied heading
+    heading.querySelector(".ipc-title__text").textContent = topHeading(list);
+
+    const row = createElement("div", "top-row");
+    row.append(...Array.from({ length: TOP_COUNT }, createPlaceholderCard));
+    section.append(heading, row);
+
+    requestTopTitles(nameId, list.types)
+        .then((items) => {
+            row.replaceChildren(...items.map(createTopCard));
+            // only hidden, a removed block would be added again by the observer
+            section.hidden = items.length === 0;
+        })
+        .catch((err) => {
+            console.warn("Top list lookup failed:", err);
+            row.textContent = pageTexts().failed;
+        });
+    return section;
+}
+
+function addTopSections(lists) {
+    const nameId = getNameId();
+    // left over from the previous page
+    document.querySelectorAll(".top-list").forEach((section) => section.dataset.nameId !== nameId && section.remove());
+    const knownFor = findKnownForSection();
+    if (!nameId || !knownFor || document.querySelector(".top-list")) return;
+
+    addTopCss();
+    // distance to the section in front, unaffected by scrolling
+    const previous = knownFor.previousElementSibling;
+    const distance = () => knownFor.querySelector(".ipc-title").getBoundingClientRect().top - (previous?.getBoundingClientRect().bottom ?? 0);
+    const reserve = document.getElementById("top-lists-reserve");
+    const reservedDistance = reserve && previous ? distance() : null;
+
+    // the blocks take over the reserved space
+    reserve?.remove();
+    const sections = lists.map((list) => createTopSection(list, nameId, knownFor));
+    knownFor.before(...sections);
+
+    // the reserved height is calculated: even out what is left, so that "Known for" stays exactly where it is
+    if (reservedDistance !== null) {
+        const last = sections.at(-1);
+        last.style.marginBottom = `${parseFloat(getComputedStyle(last).marginBottom) + reservedDistance - distance()}px`;
+    }
+}
+
+const topHeading = (list) => pageTexts()[list.text];
+
+/** Sketch of the blocks (heading bar, posters, text lines) as an image, drawn for a column of 856px */
+function topSketchImage(count) {
+    const bar = (x, y, width, height, radius = 2) => `<rect x="${x}" y="${y}" width="${width}" height="${height}" rx="${radius}"/>`;
+    let shapes = "";
+    for (let block = 0; block < count; block++) {
+        const top = block * 428;
+        shapes += `<rect x="24" y="${top + 8}" width="4" height="27" fill="#f5c518" fill-opacity="1"/>`;
+        for (let card = 0; card < TOP_COUNT; card++) {
+            const x = 24 + card * 165;
+            shapes += bar(x, top + 55, 149, 224, 10) + bar(x, top + 291, 40, 12) + bar(x, top + 312, 125, 14);
+            shapes += bar(x, top + 353, 90, 12) + bar(x, top + 375, 40, 12) + bar(x, top + 397, 100, 12);
+        }
+    }
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 856 ${428 * count}" preserveAspectRatio="none" fill="#808080" fill-opacity="0.18">${shapes}</svg>`;
+    return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+}
+
+/**
+ * Sketch of the blocks above "Known for" from the very beginning, so that nothing moves when they are inserted.
+ * Only CSS, as adding elements before React has hydrated the page causes errors.
+ */
+function reserveTopSpace(lists) {
+    const knownFor = 'section:has(> [data-testid="nm_flmg_kwn_for"])';
+    // height of a block: poster (30% of the column width, one fifth per card) plus heading, texts and spacing
+    const block = "(30cqw + 171px)";
+    // the headings are real text, the first one in front of the image, the second one placed on top of it
+    const [first, second] = lists.map((list) => JSON.stringify(topHeading(list)));
+    const style = GM_addStyle(`
+        ${knownFor} { container-type: inline-size; position: relative; }
+        ${knownFor}::before {
+            content: ${first};
+            display: block;
+            box-sizing: border-box;
+            height: calc(${lists.length} * ${block});
+            margin: -24px 0 24px;
+            padding: 8px 0 0 36px;
+            background: ${topSketchImage(lists.length)} center / 100% 100% no-repeat;
+        }
+        ${second ? `${knownFor}::after { content: ${second}; position: absolute; top: calc(${block} + 8px); left: 36px; }` : ""}
+        ${knownFor}::before, ${knownFor}::after { font-size: 24px; font-weight: 700; line-height: 27px; }
+    `);
+    style.setAttribute("id", "top-lists-reserve");
+
+    // take over the look of the "Known for" heading as soon as it exists
+    const observer = new MutationObserver(() => {
+        const title = findKnownForSection()?.querySelector(".ipc-title__text > span");
+        if (!title) return;
+        observer.disconnect();
+        const { fontFamily, fontSize, fontWeight, letterSpacing, color } = getComputedStyle(title);
+        style.textContent += `${knownFor}::before, ${knownFor}::after { font-family: ${fontFamily}; font-size: ${fontSize}; font-weight: ${fontWeight}; letter-spacing: ${letterSpacing}; color: ${color}; }`;
+        // same distance from the left edge (measured on the text, the heading element also holds the yellow bar)
+        const indent = title.getBoundingClientRect().left - findKnownForSection().getBoundingClientRect().left;
+        if (indent > 0) style.textContent += `${knownFor}::before { padding-left: ${indent}px; } ${knownFor}::after { left: ${indent}px; }`;
+    });
+    observer.observe(document.documentElement, { childList: true, subtree: true });
+}
+
+async function initTopLists() {
+    const lists = [];
+    for (const list of TOP_LISTS) if (await GM_getValue(list.option, true)) lists.push(list);
+    if (!lists.length) return;
+
+    // request the data right away, only inserting it has to wait
+    if (getNameId()) {
+        lists.forEach((list) => requestTopTitles(getNameId(), list.types).catch(() => {}));
+        reserveTopSpace(lists);
+    }
+
+    // Wait for the page to be loaded: inserting elements while React is still hydrating causes errors.
+    const start = () =>
+        setTimeout(() => {
+            // re-add the sections whenever IMDb re-renders the page
+            new MutationObserver(() => addTopSections(lists)).observe(document.documentElement, { childList: true, subtree: true });
+            addTopSections(lists);
+        }, 1000);
+    if (document.readyState === "complete") start();
+    else window.addEventListener("load", start, { once: true });
+}
+
+// -----------------------------------------------------------------------------------------------------
+
 // Configuration Modal
 function configurationMenu() {
     if (!document.getElementById("modal-css-style")) {
@@ -1270,7 +1680,7 @@ function configurationMenu() {
 
     // Title of the modal
     const title = document.createElement("h3");
-    title.innerText = "Which ratings should be displayed?";
+    title.innerText = pageTexts().ratingsTitle;
     title.className = "modal-title";
     modal.appendChild(title);
 
@@ -1301,9 +1711,29 @@ function configurationMenu() {
         modal.appendChild(label);
     });
 
+    const extrasTitle = document.createElement("h3");
+    extrasTitle.innerText = pageTexts().extrasTitle;
+    extrasTitle.className = "modal-title";
+    extrasTitle.style.marginTop = "20px";
+    modal.appendChild(extrasTitle);
+
+    EXTRA_OPTIONS.forEach((key) => {
+        const label = document.createElement("label");
+        label.className = "checkbox-label";
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.checked = GM_getValue(key, true);
+        checkbox.addEventListener("change", () => GM_setValue(key, checkbox.checked));
+
+        label.appendChild(checkbox);
+        label.appendChild(document.createTextNode(` ${pageTexts()[key]}`));
+        modal.appendChild(label);
+    });
+
     // Add button to close
     const closeButton = document.createElement("button");
-    closeButton.innerText = "Close";
+    closeButton.innerText = pageTexts().close;
     closeButton.className =
         "close-button ipc-btn ipc-btn--half-padding ipc-btn--default-height ipc-btn--core-accent1 ipc-btn--theme-baseAlt ";
 
@@ -1337,6 +1767,11 @@ function isVideoGame(element) {
 
 // add and keep elements in header container
 async function main() {
+    // also started on title pages, as a person page can be opened from there without a reload
+    initTopLists();
+    if (!imdbId) return;
+    if (await GM_getValue("fullReviews", true)) adjustReviewCards();
+
     // ignore episode view
     if (!document.title.includes('"')) {
         addCss();
