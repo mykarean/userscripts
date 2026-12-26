@@ -4,11 +4,11 @@
     "description": "Extension name"
   },
   "extDescription": {
-    "message": "Adds TMDB, Douban, Metacritic, Rotten Tomatoes and MyAnimeList ratings to IMDb title pages. Each source can be switched off.",
+    "message": "Adds more ratings to IMDb titles, shows user reviews in full and lists the top 5 movies and series on person pages.",
     "description": "Extension description (max. 132 characters)"
   },
   "actionTitle": {
-    "message": "Configure IMDb ratings (on an IMDb title page)",
+    "message": "Configure IMDb extension (on an IMDb title or person page)",
     "description": "Tooltip of the toolbar button"
   }
 }

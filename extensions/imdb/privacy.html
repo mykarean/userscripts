@@ -19,13 +19,14 @@
 <body>
 <main>
   <h1>Privacy Policy – IMDb with additional ratings</h1>
-  <p class="meta">Browser extension · Last updated: 2026-12-01</p>
+  <p class="meta">Browser extension · Last updated: 2026-12-26</p>
 
   <h2>Summary</h2>
   <p>This extension has <strong>no backend, no analytics and no advertising</strong>, and the developer receives no data. To show additional ratings it contacts the public rating websites listed below directly from your browser. It does not collect or sell personal data.</p>
 
   <h2>What the extension does</h2>
   <p>On IMDb title pages (<code>imdb.com/title/…</code>) the extension adds ratings from TMDB, Douban, Metacritic, Rotten Tomatoes and MyAnimeList below the IMDb rating. Each source can be switched off in the configuration (toolbar button).</p>
+  <p>On IMDb title and review pages it shows user reviews in full. On IMDb person pages (<code>imdb.com/name/…</code>) it adds the five best rated movies and series of that person above &ldquo;Known for&rdquo;. Both can be switched off in the configuration as well.</p>
 
   <h2>Data sent to third parties</h2>
   <p>For each IMDb title page you open, the extension sends requests to the sources you have enabled. The requests contain only information about the <em>title</em>, never about you:</p>
@@ -33,14 +34,15 @@
     <li>the IMDb ID of the title (<code>tt…</code>) and, where needed to find the title there, its name and year,</li>
     <li>to: <code>api.themoviedb.org</code> (TMDB), <code>api.douban.com</code> (Douban), <code>www.wikidata.org</code> (to look up the matching Metacritic, Rotten Tomatoes and MyAnimeList pages), <code>www.metacritic.com</code>, <code>www.rottentomatoes.com</code>, <code>api.jikan.moe</code> and <code>myanimelist.net</code>.</li>
   </ul>
-  <p>The requests are sent without cookies and without any account or identifier of yours, but like any web request they reach these sites together with your IP address. Their handling of that data is governed by their own privacy policies. Because the requests reveal which title you are viewing, you can switch off any source you do not want to contact.</p>
+  <p>The top 5 lists on person pages are not requested from a third party: the extension loads IMDb&rsquo;s own search result page for that person from imdb.com, just like your browser does when you open it.</p>
+  <p>The requests to the rating sites are sent without cookies and without any account or identifier of yours, but like any web request they reach these sites together with your IP address. Their handling of that data is governed by their own privacy policies. Because the requests reveal which title you are viewing, you can switch off any source you do not want to contact.</p>
 
   <h2>Data stored locally</h2>
-  <p>Your settings (which sources are enabled) are stored in your browser (<code>localStorage</code> of the IMDb page, keys starting with <code>gm_</code>). This data never leaves your device and can be removed by clearing the site data for imdb.com or by uninstalling the extension.</p>
+  <p>Your settings (which sources and extra features are enabled) are stored in your browser (<code>localStorage</code> of the IMDb page, keys starting with <code>gm_</code>). This data never leaves your device and can be removed by clearing the site data for imdb.com or by uninstalling the extension.</p>
 
   <h2>Permissions</h2>
   <ul>
-    <li><strong>imdb.com title pages:</strong> to read the page and display the ratings.</li>
+    <li><strong>imdb.com title and person pages:</strong> to read the page and display the ratings, full reviews and top 5 lists.</li>
     <li><strong>The rating sites listed above:</strong> to request their ratings (these requests cannot be made from the IMDb page itself because of browser cross-origin rules).</li>
   </ul>
   <p>No other browser API permissions are requested.</p>

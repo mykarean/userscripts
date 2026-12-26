@@ -4,11 +4,11 @@
     "description": "Extension name"
   },
   "extDescription": {
-    "message": "IMDb पर TMDB, Douban, Metacritic, Rotten Tomatoes और MyAnimeList की रेटिंग जोड़ता है। हर स्रोत को बंद किया जा सकता है।",
+    "message": "IMDb टाइटल पर अतिरिक्त रेटिंग जोड़ता है, पूरी समीक्षाएँ दिखाता है और व्यक्ति पेजों पर टॉप 5 फ़िल्में और सीरीज़ दिखाता है।",
     "description": "Extension description (max. 132 characters)"
   },
   "actionTitle": {
-    "message": "IMDb रेटिंग सेट करें (IMDb के टाइटल पेज पर)",
+    "message": "IMDb एक्सटेंशन सेट करें (IMDb के टाइटल या व्यक्ति पेज पर)",
     "description": "Tooltip of the toolbar button"
   }
 }

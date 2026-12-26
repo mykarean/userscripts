@@ -4,11 +4,11 @@
     "description": "Extension name"
   },
   "extDescription": {
-    "message": "IMDbの作品ページにTMDB、Douban、Metacritic、Rotten Tomatoes、MyAnimeListの評価を追加します。各ソースは個別にオフにできます。",
+    "message": "IMDbの作品に追加の評価を表示し、レビューを全文で表示し、人物ページに上位5件の映画とシリーズを表示します。",
     "description": "Extension description (max. 132 characters)"
   },
   "actionTitle": {
-    "message": "IMDbの評価を設定（IMDbの作品ページで）",
+    "message": "IMDb拡張機能を設定（IMDbの作品ページまたは人物ページで）",
     "description": "Tooltip of the toolbar button"
   }
 }
