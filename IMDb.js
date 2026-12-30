@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name            IMDb with additional ratings
 // @description     Adds additional ratings (TMDB, Douban, Metacritic, Rotten Tomatoes, MyAnimeList) to imdb.com for movies and series. These can be activated or deactivated individually in the extension's configuration menu, which is accessible via the Tampermonkey menu. The extension also allows you to copy movie metadata by simply clicking on the runtime below the movie title. It also shows user reviews in full and the five best rated movies and series on person pages.
-// @version         20261226
+// @version         20261230
 // @author          mykarean
 // @icon            http://imdb.com/favicon.ico
 // @match           https://*.imdb.com/title/*
@@ -1363,10 +1363,29 @@ const TEXTS = {
 /** Texts in the language of the page, English as fallback */
 const pageTexts = () => TEXTS[document.documentElement.lang.slice(0, 2)] ?? TEXTS.en;
 
-function topSearchUrl(nameId, types) {
+// IDs of IMDb's credit category filter. Several of them in one URL mean "all of them", so a link can only use one.
+const CREDIT_CATEGORIES = {
+    actor: "a9ab2a8b-9153-4edb-a27a-7c2346830d77",
+    actress: "7f6d81aa-23aa-4503-844d-38201eb08761",
+    director: "ace5cb4c-8708-4238-9542-04641e7c8171",
+};
+
+function topSearchUrl(nameId, types, credit) {
     // e.g. "/de" or "/es-es" for the translated interface, nothing for English
     const language = window.location.pathname.match(/^\/[a-z]{2}(-[a-z]{2})?(?=\/)/)?.[0] ?? "";
-    return `https://www.imdb.com${language}/search/title/?title_type=${types}&role=${nameId}&sort=user_rating,desc`;
+    const category = CREDIT_CATEGORIES[credit];
+    const filter = category ? `&credit_categories=amzn1.imdb.concept.name_credit_category.${category}` : "";
+    return `https://www.imdb.com${language}/search/title/?title_type=${types}&role=${nameId}${filter}&sort=user_rating,desc`;
+}
+
+/** The credit most of the shown titles are listed for: "actor", "actress" or "director" */
+function mainCredit(items) {
+    const counts = {};
+    for (const { creditsMetadataForName: credits } of items) {
+        const credit = credits?.crews?.some((c) => c.category?.id === "director") ? "director" : credits?.cast?.category?.id;
+        counts[credit] = (counts[credit] ?? 0) + 1;
+    }
+    return Object.keys(counts).sort((a, b) => counts[b] - counts[a])[0];
 }
 
 /** Loads the search page (same origin) and reads the result list from its embedded JSON */
@@ -1484,7 +1503,8 @@ function createTopSection(list, nameId, knownFor) {
     section.dataset.nameId = nameId;
 
     const heading = knownFor.querySelector(".ipc-title").cloneNode(true);
-    heading.querySelector("a").href = topSearchUrl(nameId, list.types);
+    const link = heading.querySelector("a");
+    link.href = topSearchUrl(nameId, list.types);
     // also drops the anchor icon and the id of the copied heading
     heading.querySelector(".ipc-title__text").textContent = topHeading(list);
 
@@ -1495,6 +1515,7 @@ function createTopSection(list, nameId, knownFor) {
     requestTopTitles(nameId, list.types)
         .then((items) => {
             row.replaceChildren(...items.map(createTopCard));
+            link.href = topSearchUrl(nameId, list.types, mainCredit(items));
             // only hidden, a removed block would be added again by the observer
             section.hidden = items.length === 0;
         })
